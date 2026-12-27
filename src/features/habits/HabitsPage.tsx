@@ -3,9 +3,10 @@ import { Archive, ArrowDown, ArrowUp, FolderPlus, Pencil, Plus, Target, Trash2, 
 import { habitRepository } from '../../data/dexieRepository';
 import type { Category, Dream, Habit } from '../../domain/types';
 import type { CategoryInput, DreamInput, HabitInput } from '../../data/repository';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { weekdayShortLabels } from '../../i18n/format';
+import { fill } from '../../i18n/translations';
 
-const days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-const statusLabels = { active: 'Aktif', achieved: 'Tercapai', paused: 'Jeda' };
 const field = 'mt-1.5 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white placeholder:text-zinc-600';
 const label = 'block text-sm text-zinc-300';
 
@@ -13,6 +14,9 @@ interface HabitsPageProps { onChanged: () => void }
 type FormState = { kind: 'category' | 'dream' | 'habit'; item?: Category | Dream | Habit } | null;
 
 export default function HabitsPage({ onChanged }: HabitsPageProps) {
+  const { intlLocale, t } = useLanguage();
+  const days = weekdayShortLabels(intlLocale);
+  const statusLabels = { active: t.habits.statusActive, achieved: t.habits.statusAchieved, paused: t.habits.statusPaused };
   const [categories, setCategories] = useState<Category[]>([]);
   const [dreams, setDreams] = useState<Dream[]>([]);
   const [habits, setHabits] = useState<Habit[]>([]);
@@ -34,11 +38,11 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
       setHabits(nextHabits);
       setError('');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Data gagal dimuat');
+      setError(reason instanceof Error ? reason.message : t.common.loadFailed);
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => { void load(); }, [load]);
   useEffect(() => {
@@ -90,7 +94,7 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
       await habitRepository.saveHabit({ ...other, sort_order: habit.sort_order }, other.id);
       await load();
       onChanged();
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Urutan gagal disimpan'); }
+    } catch (reason) { setError(reason instanceof Error ? reason.message : t.habits.reorderFailed); }
     finally { setSaving(false); }
   }
 
@@ -99,7 +103,7 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
     if (!form) return;
     setSaving(true);
     setError('');
-    if (form.kind === 'habit' && (draft.schedule_days as number[]).length === 0) { setError('Pilih minimal satu hari aktif'); setSaving(false); return; }
+    if (form.kind === 'habit' && (draft.schedule_days as number[]).length === 0) { setError(t.habits.selectDayError); setSaving(false); return; }
     try {
       if (form.kind === 'category') {
         const input: CategoryInput = { name: String(draft.name).trim(), color: String(draft.color), icon: String(draft.icon).trim() || 'Star', sort_order: Number(draft.sort_order) };
@@ -124,7 +128,7 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
       setForm(null);
       await load();
       onChanged();
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Perubahan gagal disimpan'); }
+    } catch (reason) { setError(reason instanceof Error ? reason.message : t.habits.saveFailed); }
     finally { setSaving(false); }
   }
 
@@ -138,7 +142,7 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
       else await habitRepository.deleteHabit(id);
       await load();
       onChanged();
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Data gagal dihapus'); }
+    } catch (reason) { setError(reason instanceof Error ? reason.message : t.habits.deleteFailed); }
     finally { setSaving(false); }
   }
 
@@ -149,75 +153,81 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
       await habitRepository.saveHabit({ ...habit, is_archived: !habit.is_archived }, habit.id);
       await load();
       onChanged();
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Status arsip gagal diubah'); }
+    } catch (reason) { setError(reason instanceof Error ? reason.message : t.habits.archiveFailed); }
     finally { setSaving(false); }
   }
 
-  if (loading) return <p role="status" className="grid min-h-[60vh] place-items-center text-sm text-zinc-500">Memuat pengelolaan habit…</p>;
+  if (loading) return <p role="status" className="grid min-h-[60vh] place-items-center text-sm text-zinc-500">{t.habits.loading}</p>;
+
+  const dialogTitle = form
+    ? form.item
+      ? form.kind === 'habit' ? t.habits.editHabit : form.kind === 'dream' ? t.habits.editDream : t.habits.editCategory
+      : form.kind === 'habit' ? t.habits.addHabit : form.kind === 'dream' ? t.habits.addDream : t.habits.addCategory
+    : '';
 
   return (
     <div className="space-y-7">
-      <header className="pt-2"><p className="text-xs font-medium uppercase tracking-[0.18em] text-emerald-400">Rencana yang bermakna</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Impian & Habit</h1><p className="mt-2 text-sm text-zinc-500">Hubungkan langkah kecil dengan alasan besarmu.</p></header>
+      <header className="pt-2"><p className="text-xs font-medium uppercase tracking-[0.18em] text-emerald-400">{t.habits.kicker}</p><h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">{t.habits.title}</h1><p className="mt-2 text-sm text-zinc-500">{t.habits.subtitle}</p></header>
       {error && <p role="alert" className="rounded-xl border border-red-900 bg-red-950/30 p-3 text-sm text-red-300">{error}</p>}
 
       <section aria-labelledby="dreams-title" className="space-y-3">
-        <div className="flex items-center justify-between"><h2 id="dreams-title" className="text-lg font-semibold text-white">Impian</h2><button type="button" onClick={() => open('dream')} className="flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-200"><Plus size={16} /> Tambah</button></div>
-        {dreams.length === 0 ? <Empty icon={<Target size={24} />} text="Belum ada impian. Tambahkan tujuan besar yang ingin dicapai." /> : dreams.map((dream) => <article key={dream.id} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
-          <div className="flex items-start justify-between gap-3"><div><h3 className="font-medium text-white">{dream.title}</h3><span className="mt-1 block text-xs text-zinc-500">{statusLabels[dream.status]}{dream.target_date ? ` · Target ${dream.target_date}` : ''}</span></div><div className="flex gap-1"><IconButton label="Ubah impian" onClick={() => open('dream', dream)}><Pencil size={16} /></IconButton><IconButton label="Hapus impian" onClick={() => void remove('dream', dream.id, `Hapus impian “${dream.title}”? Habit terkait tetap ada, tetapi tautan impian dilepas.`)}><Trash2 size={16} /></IconButton></div></div>
+        <div className="flex items-center justify-between"><h2 id="dreams-title" className="text-lg font-semibold text-white">{t.habits.dreams}</h2><button type="button" onClick={() => open('dream')} className="flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-200"><Plus size={16} /> {t.common.add}</button></div>
+        {dreams.length === 0 ? <Empty icon={<Target size={24} />} text={t.habits.dreamsEmpty} /> : dreams.map((dream) => <article key={dream.id} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+          <div className="flex items-start justify-between gap-3"><div><h3 className="font-medium text-white">{dream.title}</h3><span className="mt-1 block text-xs text-zinc-500">{statusLabels[dream.status]}{dream.target_date ? fill(t.habits.targetDate, { date: dream.target_date }) : ''}</span></div><div className="flex gap-1"><IconButton label={t.habits.editDream} onClick={() => open('dream', dream)}><Pencil size={16} /></IconButton><IconButton label={t.habits.deleteDream} onClick={() => void remove('dream', dream.id, fill(t.habits.deleteDreamConfirm, { title: dream.title }))}><Trash2 size={16} /></IconButton></div></div>
           {dream.why_statement && <p className="mt-3 text-sm leading-relaxed text-zinc-400">{dream.why_statement}</p>}
         </article>)}
       </section>
 
       <section aria-labelledby="categories-title" className="space-y-3">
-        <div className="flex items-center justify-between"><h2 id="categories-title" className="text-lg font-semibold text-white">Kategori</h2><button type="button" onClick={() => open('category')} className="flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-200"><FolderPlus size={16} /> Tambah</button></div>
-        {categories.length === 0 ? <Empty text="Buat kategori terlebih dahulu untuk menambahkan habit." /> : categories.map((category) => <div key={category.id} className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3"><span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: category.color }} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-white">{category.name}</p><p className="text-xs text-zinc-500">{category.icon} · urutan {category.sort_order}</p></div><IconButton label="Ubah kategori" onClick={() => open('category', category)}><Pencil size={16} /></IconButton><IconButton label="Hapus kategori" onClick={() => void remove('category', category.id, `Hapus kategori “${category.name}”?`)}><Trash2 size={16} /></IconButton></div>)}
+        <div className="flex items-center justify-between"><h2 id="categories-title" className="text-lg font-semibold text-white">{t.habits.categories}</h2><button type="button" onClick={() => open('category')} className="flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-200"><FolderPlus size={16} /> {t.common.add}</button></div>
+        {categories.length === 0 ? <Empty text={t.habits.categoriesEmpty} /> : categories.map((category) => <div key={category.id} className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3"><span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: category.color }} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-white">{category.name}</p><p className="text-xs text-zinc-500">{category.icon} · {fill(t.habits.orderLabel, { order: category.sort_order })}</p></div><IconButton label={t.habits.editCategory} onClick={() => open('category', category)}><Pencil size={16} /></IconButton><IconButton label={t.habits.deleteCategory} onClick={() => void remove('category', category.id, fill(t.habits.deleteCategoryConfirm, { name: category.name }))}><Trash2 size={16} /></IconButton></div>)}
       </section>
 
       <section aria-labelledby="habits-title" className="space-y-3">
-        <div className="flex items-center justify-between"><h2 id="habits-title" className="text-lg font-semibold text-white">Daftar Habit</h2><button type="button" disabled={categories.length === 0} onClick={() => open('habit')} className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-zinc-950 disabled:opacity-40"><Plus size={16} /> Tambah</button></div>
-        {habits.length === 0 ? <Empty text="Belum ada habit. Mulai dari satu tindakan kecil yang bisa diulang." /> : habits.map((habit) => {
+        <div className="flex items-center justify-between"><h2 id="habits-title" className="text-lg font-semibold text-white">{t.habits.habitsTitle}</h2><button type="button" disabled={categories.length === 0} onClick={() => open('habit')} className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-zinc-950 disabled:opacity-40"><Plus size={16} /> {t.common.add}</button></div>
+        {habits.length === 0 ? <Empty text={t.habits.habitsEmpty} /> : habits.map((habit) => {
           const index = habits.filter((item) => item.category_id === habit.category_id && item.is_archived === habit.is_archived).findIndex((item) => item.id === habit.id);
           const groupSize = habits.filter((item) => item.category_id === habit.category_id && item.is_archived === habit.is_archived).length;
           return <article key={habit.id} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
-            <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-medium text-white">{habit.title}</h3><p className="mt-1 text-xs text-zinc-500">{categories.find((category) => category.id === habit.category_id)?.name ?? 'Kategori tidak ditemukan'} · {habit.type} · {habit.target_value}{habit.target_max ? `–${habit.target_max}` : ''} {habit.unit ?? ''}</p></div><div className="flex shrink-0 gap-1"><IconButton label="Naikkan urutan habit" disabled={saving || index <= 0} onClick={() => void move(habit, -1)}><ArrowUp size={16} /></IconButton><IconButton label="Turunkan urutan habit" disabled={saving || index === groupSize - 1} onClick={() => void move(habit, 1)}><ArrowDown size={16} /></IconButton><IconButton label="Ubah habit" onClick={() => open('habit', habit)}><Pencil size={16} /></IconButton><IconButton label={habit.is_archived ? 'Aktifkan habit' : 'Arsipkan habit'} onClick={() => void toggleArchive(habit)}><Archive size={16} /></IconButton><IconButton label="Hapus habit" onClick={() => void remove('habit', habit.id, `Hapus habit “${habit.title}” dan seluruh riwayatnya? Tindakan ini tidak dapat dibatalkan.`)}><Trash2 size={16} /></IconButton></div></div>
-            <p className="mt-2 text-sm text-zinc-500">{habit.is_archived ? 'Diarsipkan' : `Aktif: ${habit.schedule_days.map((day) => days[day - 1]).join(', ')}`}</p>
-            {habit.tiny_version && <p className="mt-2 text-xs leading-relaxed text-zinc-500">Versi minimum: {habit.tiny_version}</p>}
+            <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-medium text-white">{habit.title}</h3><p className="mt-1 text-xs text-zinc-500">{categories.find((category) => category.id === habit.category_id)?.name ?? t.habits.categoryMissing} · {habit.type} · {habit.target_value}{habit.target_max ? `–${habit.target_max}` : ''} {habit.unit ?? ''}</p></div><div className="flex shrink-0 gap-1"><IconButton label={t.habits.moveUp} disabled={saving || index <= 0} onClick={() => void move(habit, -1)}><ArrowUp size={16} /></IconButton><IconButton label={t.habits.moveDown} disabled={saving || index === groupSize - 1} onClick={() => void move(habit, 1)}><ArrowDown size={16} /></IconButton><IconButton label={t.habits.editHabit} onClick={() => open('habit', habit)}><Pencil size={16} /></IconButton><IconButton label={habit.is_archived ? t.habits.activateHabit : t.habits.archiveHabit} onClick={() => void toggleArchive(habit)}><Archive size={16} /></IconButton><IconButton label={t.habits.deleteHabit} onClick={() => void remove('habit', habit.id, fill(t.habits.deleteHabitConfirm, { title: habit.title }))}><Trash2 size={16} /></IconButton></div></div>
+            <p className="mt-2 text-sm text-zinc-500">{habit.is_archived ? t.habits.archived : fill(t.habits.activeDays, { days: habit.schedule_days.map((day) => days[day - 1]).join(', ') })}</p>
+            {habit.tiny_version && <p className="mt-2 text-xs leading-relaxed text-zinc-500">{fill(t.today.minimumVersion, { version: habit.tiny_version })}</p>}
           </article>;
         })}
       </section>
 
       {form && <div ref={dialogRef} className="fixed inset-0 z-50 flex items-end justify-center bg-black/75 p-0 sm:items-center sm:p-4" onMouseDown={(event) => { if (event.target === event.currentTarget) setForm(null); }}>
         <form onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby="editor-title" className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-3xl border border-zinc-700 bg-zinc-900 p-5 shadow-2xl sm:rounded-3xl">
-          <div className="flex items-center justify-between"><h2 id="editor-title" className="text-xl font-semibold text-white">{form.item ? 'Ubah' : 'Tambah'} {form.kind === 'habit' ? 'habit' : form.kind === 'dream' ? 'impian' : 'kategori'}</h2><IconButton label="Tutup formulir" onClick={() => setForm(null)}><X size={20} /></IconButton></div>
+          <div className="flex items-center justify-between"><h2 id="editor-title" className="text-xl font-semibold text-white">{dialogTitle}</h2><IconButton label={t.common.closeForm} onClick={() => setForm(null)}><X size={20} /></IconButton></div>
           <div className="mt-5 space-y-4">
             {form.kind === 'category' && <>
-              <label className={label}>Nama<input required autoFocus maxLength={80} value={String(draft.name ?? '')} onChange={(event) => change('name', event.target.value)} className={field} /></label>
-              <label className={label}>Warna<input required type="color" value={String(draft.color ?? '#10b981')} onChange={(event) => change('color', event.target.value)} className={`${field} h-12`} /></label>
-              <label className={label}>Nama ikon Lucide<input required value={String(draft.icon ?? '')} onChange={(event) => change('icon', event.target.value)} placeholder="Star" className={field} /></label>
-              <label className={label}>Urutan<input required type="number" min="0" step="1" value={Number(draft.sort_order ?? 0)} onChange={(event) => change('sort_order', Number(event.target.value))} className={field} /></label>
+              <label className={label}>{t.habits.name}<input required autoFocus maxLength={80} value={String(draft.name ?? '')} onChange={(event) => change('name', event.target.value)} className={field} /></label>
+              <label className={label}>{t.habits.color}<input required type="color" value={String(draft.color ?? '#10b981')} onChange={(event) => change('color', event.target.value)} className={`${field} h-12`} /></label>
+              <label className={label}>{t.habits.iconName}<input required value={String(draft.icon ?? '')} onChange={(event) => change('icon', event.target.value)} placeholder="Star" className={field} /></label>
+              <label className={label}>{t.habits.order}<input required type="number" min="0" step="1" value={Number(draft.sort_order ?? 0)} onChange={(event) => change('sort_order', Number(event.target.value))} className={field} /></label>
             </>}
             {form.kind === 'dream' && <>
-              <label className={label}>Judul<input required autoFocus maxLength={160} value={String(draft.title ?? '')} onChange={(event) => change('title', event.target.value)} className={field} /></label>
-              <label className={label}>Alasan (why statement)<textarea rows={3} maxLength={1000} value={String(draft.why_statement ?? '')} onChange={(event) => change('why_statement', event.target.value)} className={field} /></label>
-              <label className={label}>Target tanggal<input type="date" value={String(draft.target_date ?? '')} onChange={(event) => change('target_date', event.target.value)} className={field} /></label>
-              <label className={label}>Status<select value={String(draft.status ?? 'active')} onChange={(event) => change('status', event.target.value)} className={field}><option value="active">Aktif</option><option value="achieved">Tercapai</option><option value="paused">Jeda</option></select></label>
+              <label className={label}>{t.habits.titleLabel}<input required autoFocus maxLength={160} value={String(draft.title ?? '')} onChange={(event) => change('title', event.target.value)} className={field} /></label>
+              <label className={label}>{t.habits.why}<textarea rows={3} maxLength={1000} value={String(draft.why_statement ?? '')} onChange={(event) => change('why_statement', event.target.value)} className={field} /></label>
+              <label className={label}>{t.habits.targetDateLabel}<input type="date" value={String(draft.target_date ?? '')} onChange={(event) => change('target_date', event.target.value)} className={field} /></label>
+              <label className={label}>{t.habits.status}<select value={String(draft.status ?? 'active')} onChange={(event) => change('status', event.target.value)} className={field}><option value="active">{t.habits.statusActive}</option><option value="achieved">{t.habits.statusAchieved}</option><option value="paused">{t.habits.statusPaused}</option></select></label>
             </>}
             {form.kind === 'habit' && <>
-              <label className={label}>Judul habit<input required autoFocus maxLength={160} value={String(draft.title ?? '')} onChange={(event) => change('title', event.target.value)} className={field} /></label>
-              <label className={label}>Kategori<select required value={String(draft.category_id ?? '')} onChange={(event) => change('category_id', event.target.value)} className={field}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-              <label className={label}>Impian (opsional)<select value={String(draft.dream_id ?? '')} onChange={(event) => change('dream_id', event.target.value)} className={field}><option value="">Tanpa impian</option>{dreams.map((dream) => <option key={dream.id} value={dream.id}>{dream.title}</option>)}</select></label>
-              <label className={label}>Versi minimum<textarea rows={2} maxLength={500} value={String(draft.tiny_version ?? '')} onChange={(event) => change('tiny_version', event.target.value)} className={field} /></label>
-              <div className="grid grid-cols-2 gap-3"><label className={label}>Tipe<select value={String(draft.type)} onChange={(event) => change('type', event.target.value)} className={field}><option value="boolean">Boolean</option><option value="count">Count</option><option value="duration">Duration</option></select></label><label className={label}>Satuan<input maxLength={30} value={String(draft.unit ?? '')} onChange={(event) => change('unit', event.target.value)} className={field} /></label></div>
-              <div className="grid grid-cols-2 gap-3"><label className={label}>Target<input required disabled={draft.type === 'boolean'} type="number" min="0.01" step="any" value={Number(draft.target_value ?? 1)} onChange={(event) => change('target_value', Number(event.target.value))} className={field} /></label><label className={label}>Target maksimum<input type="number" min="0.01" step="any" value={String(draft.target_max ?? '')} onChange={(event) => change('target_max', event.target.value === '' ? '' : Number(event.target.value))} className={field} /></label></div>
-              <div className="grid grid-cols-2 gap-3"><label className={label}>Jam jadwal<input type="time" value={String(draft.scheduled_time ?? '')} onChange={(event) => change('scheduled_time', event.target.value)} className={field} /></label><label className={label}>Aturan waktu<select value={String(draft.time_rule)} onChange={(event) => change('time_rule', event.target.value)} className={field}><option value="none">Tanpa batas</option><option value="before_time">Sebelum jam</option></select></label></div>
-              <label className={label}>Konfirmasi<select value={Number(draft.checkin_offset)} onChange={(event) => change('checkin_offset', Number(event.target.value))} className={field}><option value={0}>Hari yang sama</option><option value={-1}>Pagi berikutnya untuk kemarin</option></select></label>
-              <fieldset><legend className="text-sm text-zinc-300">Hari aktif</legend><div className="mt-2 grid grid-cols-7 gap-1">{days.map((day, index) => { const value = index + 1; const selected = (draft.schedule_days as number[]).includes(value); return <label key={day} className={`cursor-pointer rounded-lg border px-1 py-2 text-center text-xs ${selected ? 'border-emerald-500 bg-emerald-950 text-emerald-300' : 'border-zinc-700 text-zinc-400'}`}><input type="checkbox" className="sr-only" checked={selected} onChange={() => change('schedule_days', selected ? (draft.schedule_days as number[]).filter((item) => item !== value) : [...(draft.schedule_days as number[]), value].sort())} />{day}</label>; })}</div></fieldset>
-              <label className={label}>Tautan eksternal<input type="url" placeholder="https://…" value={String(draft.external_url ?? '')} onChange={(event) => change('external_url', event.target.value)} className={field} /></label>
-              <label className={label}>Urutan<input required type="number" min="0" step="1" value={Number(draft.sort_order ?? 0)} onChange={(event) => change('sort_order', Number(event.target.value))} className={field} /></label>
-              <label className="flex items-center gap-3 text-sm text-zinc-300"><input type="checkbox" checked={Boolean(draft.is_archived)} onChange={(event) => change('is_archived', event.target.checked)} className="size-4 accent-emerald-500" /> Arsipkan habit</label>
+              <label className={label}>{t.habits.habitTitle}<input required autoFocus maxLength={160} value={String(draft.title ?? '')} onChange={(event) => change('title', event.target.value)} className={field} /></label>
+              <label className={label}>{t.habits.categoryLabel}<select required value={String(draft.category_id ?? '')} onChange={(event) => change('category_id', event.target.value)} className={field}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+              <label className={label}>{t.habits.dreamOptional}<select value={String(draft.dream_id ?? '')} onChange={(event) => change('dream_id', event.target.value)} className={field}><option value="">{t.habits.noDream}</option>{dreams.map((dream) => <option key={dream.id} value={dream.id}>{dream.title}</option>)}</select></label>
+              <label className={label}>{t.habits.minimumVersionLabel}<textarea rows={2} maxLength={500} value={String(draft.tiny_version ?? '')} onChange={(event) => change('tiny_version', event.target.value)} className={field} /></label>
+              <div className="grid grid-cols-2 gap-3"><label className={label}>{t.habits.type}<select value={String(draft.type)} onChange={(event) => change('type', event.target.value)} className={field}><option value="boolean">boolean</option><option value="count">count</option><option value="duration">duration</option></select></label><label className={label}>{t.habits.unit}<input maxLength={30} value={String(draft.unit ?? '')} onChange={(event) => change('unit', event.target.value)} className={field} /></label></div>
+              <div className="grid grid-cols-2 gap-3"><label className={label}>{t.habits.target}<input required disabled={draft.type === 'boolean'} type="number" min="0.01" step="any" value={Number(draft.target_value ?? 1)} onChange={(event) => change('target_value', Number(event.target.value))} className={field} /></label><label className={label}>{t.habits.targetMax}<input type="number" min="0.01" step="any" value={String(draft.target_max ?? '')} onChange={(event) => change('target_max', event.target.value === '' ? '' : Number(event.target.value))} className={field} /></label></div>
+              <div className="grid grid-cols-2 gap-3"><label className={label}>{t.habits.scheduleTime}<input type="time" value={String(draft.scheduled_time ?? '')} onChange={(event) => change('scheduled_time', event.target.value)} className={field} /></label><label className={label}>{t.habits.timeRule}<select value={String(draft.time_rule)} onChange={(event) => change('time_rule', event.target.value)} className={field}><option value="none">{t.habits.timeRuleNone}</option><option value="before_time">{t.habits.timeRuleBefore}</option></select></label></div>
+              <label className={label}>{t.habits.checkinLabel}<select value={Number(draft.checkin_offset)} onChange={(event) => change('checkin_offset', Number(event.target.value))} className={field}><option value={0}>{t.habits.sameDay}</option><option value={-1}>{t.habits.nextMorning}</option></select></label>
+              <fieldset><legend className="text-sm text-zinc-300">{t.habits.activeDaysLabel}</legend><div className="mt-2 grid grid-cols-7 gap-1">{days.map((day, index) => { const value = index + 1; const selected = (draft.schedule_days as number[]).includes(value); return <label key={day} className={`cursor-pointer rounded-lg border px-1 py-2 text-center text-xs ${selected ? 'border-emerald-500 bg-emerald-950 text-emerald-300' : 'border-zinc-700 text-zinc-400'}`}><input type="checkbox" className="sr-only" checked={selected} onChange={() => change('schedule_days', selected ? (draft.schedule_days as number[]).filter((item) => item !== value) : [...(draft.schedule_days as number[]), value].sort())} />{day}</label>; })}</div></fieldset>
+              <label className={label}>{t.habits.externalLink}<input type="url" placeholder="https://…" value={String(draft.external_url ?? '')} onChange={(event) => change('external_url', event.target.value)} className={field} /></label>
+              <label className={label}>{t.habits.order}<input required type="number" min="0" step="1" value={Number(draft.sort_order ?? 0)} onChange={(event) => change('sort_order', Number(event.target.value))} className={field} /></label>
+              <label className="flex items-center gap-3 text-sm text-zinc-300"><input type="checkbox" checked={Boolean(draft.is_archived)} onChange={(event) => change('is_archived', event.target.checked)} className="size-4 accent-emerald-500" /> {t.habits.archiveHabit}</label>
             </>}
           </div>
-          <button type="submit" disabled={saving || (form.kind === 'habit' && (draft.schedule_days as number[]).length === 0)} className="mt-6 w-full rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-zinc-950 disabled:opacity-40">{saving ? 'Menyimpan…' : 'Simpan perubahan'}</button>
+          <button type="submit" disabled={saving || (form.kind === 'habit' && (draft.schedule_days as number[]).length === 0)} className="mt-6 w-full rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-zinc-950 disabled:opacity-40">{saving ? t.common.saving : t.habits.saveChanges}</button>
         </form>
       </div>}
     </div>
