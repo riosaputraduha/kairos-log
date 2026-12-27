@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { Check, DatabaseBackup, Moon, Save, Sun } from 'lucide-react';
+import { Check, DatabaseBackup, Globe, Moon, Save, Sun } from 'lucide-react';
 import { exportAllData, importAllData } from '../../data/backup';
 import { DEFAULT_SETTINGS, habitRepository } from '../../data/dexieRepository';
 import type { AppSettings } from '../../domain/types';
+import { useLanguage } from '../../i18n/LanguageContext';
+import { fill } from '../../i18n/translations';
+import { LOCALE_OPTIONS, type Locale } from '../../i18n/types';
 
 interface SettingsPageProps {
   settings: AppSettings;
@@ -10,6 +13,7 @@ interface SettingsPageProps {
 }
 
 export default function SettingsPage({ settings, onChange }: SettingsPageProps) {
+  const { locale, intlLocale, setLocale, t } = useLanguage();
   const [motto, setMotto] = useState(settings.daily_motto);
   const [graceDays, setGraceDays] = useState(settings.grace_days_per_week);
   const [saving, setSaving] = useState(false);
@@ -29,9 +33,9 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
     try {
       const next = await habitRepository.saveSettings(input);
       onChange(next);
-      setMessage('Pengaturan tersimpan.');
+      setMessage(t.settings.saved);
     } catch (reason) {
-      setMessage(reason instanceof Error ? reason.message : 'Pengaturan gagal disimpan');
+      setMessage(reason instanceof Error ? reason.message : t.settings.saveFailed);
     } finally {
       setSaving(false);
     }
@@ -43,9 +47,9 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
     try {
       const { exportedAt, fileName } = await exportAllData();
       onChange({ ...settings, last_backup_at: exportedAt });
-      setBackupMessage(`Backup berhasil diunduh: ${fileName}`);
+      setBackupMessage(fill(t.settings.exportSuccess, { fileName }));
     } catch (reason) {
-      setBackupMessage(reason instanceof Error ? reason.message : 'Gagal mengekspor data.');
+      setBackupMessage(reason instanceof Error ? reason.message : t.settings.exportFailed);
     } finally {
       setBackupBusy(false);
     }
@@ -60,12 +64,10 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
     setBackupMessage('');
     try {
       const result = await importAllData(file);
-      setBackupMessage(
-        `Berhasil impor ${result.habits} habit dan ${result.logs} log. Memuat ulang…`,
-      );
+      setBackupMessage(fill(t.settings.importSuccess, { habits: result.habits, logs: result.logs }));
       window.setTimeout(() => window.location.reload(), 600);
     } catch (reason) {
-      setBackupMessage(reason instanceof Error ? reason.message : 'Gagal mengimpor file JSON.');
+      setBackupMessage(reason instanceof Error ? reason.message : t.settings.importFailed);
       setBackupBusy(false);
     }
   }
@@ -73,14 +75,14 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
   return (
     <div className="space-y-7">
       <header className="pt-2">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-emerald-400">Sesuai ritmemu</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">Pengaturan</h1>
-        <p className="mt-2 text-sm text-zinc-500">Atur tampilan, motto, dan hari jeda terencana.</p>
+        <p className="text-xs font-medium uppercase tracking-[0.18em] text-emerald-400">{t.settings.kicker}</p>
+        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-white">{t.settings.title}</h1>
+        <p className="mt-2 text-sm text-zinc-500">{t.settings.subtitle}</p>
       </header>
 
       <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4" aria-labelledby="theme-title">
-        <h2 id="theme-title" className="font-semibold text-white">Tema</h2>
-        <p className="mt-1 text-sm text-zinc-500">Pilih tampilan yang nyaman digunakan.</p>
+        <h2 id="theme-title" className="font-semibold text-white">{t.settings.themeTitle}</h2>
+        <p className="mt-1 text-sm text-zinc-500">{t.settings.themeDesc}</p>
         <div className="mt-4 grid grid-cols-2 gap-3">
           {(['dark', 'light'] as const).map((theme) => (
             <button
@@ -96,11 +98,31 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
               }`}
             >
               {theme === 'dark' ? <Moon size={18} /> : <Sun size={18} />}
-              {theme === 'dark' ? 'Gelap' : 'Terang'}
+              {theme === 'dark' ? t.settings.dark : t.settings.light}
               {settings.theme === theme && <Check size={16} />}
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4" aria-labelledby="language-title">
+        <div className="flex items-center gap-2 text-emerald-400">
+          <Globe size={20} />
+          <h2 id="language-title" className="font-semibold text-white">{t.settings.languageTitle}</h2>
+        </div>
+        <p className="mt-1 text-sm text-zinc-500">{t.settings.languageDesc}</p>
+        <select
+          aria-labelledby="language-title"
+          value={locale}
+          onChange={(event) => setLocale(event.target.value as Locale)}
+          className="mt-3 w-full rounded-xl border border-zinc-700 bg-zinc-950 px-3 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+        >
+          {LOCALE_OPTIONS.map((opt) => (
+            <option key={opt.code} value={opt.code}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
       </section>
 
       <form
@@ -113,9 +135,9 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
         }}
         className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4"
       >
-        <h2 className="font-semibold text-white">Ritme harian</h2>
+        <h2 className="font-semibold text-white">{t.settings.rhythmTitle}</h2>
         <label className="mt-4 block text-sm text-zinc-300">
-          Motto harian
+          {t.settings.mottoLabel}
           <textarea
             required
             rows={3}
@@ -126,7 +148,7 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
           />
         </label>
         <label className="mt-4 block text-sm text-zinc-300">
-          Grace days per pekan
+          {t.settings.graceLabel}
           <select
             value={graceDays}
             onChange={(event) => setGraceDays(Number(event.target.value))}
@@ -134,21 +156,19 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
           >
             {Array.from({ length: 8 }, (_, value) => (
               <option key={value} value={value}>
-                {value} hari
+                {fill(t.common.days, { n: value })}
               </option>
             ))}
           </select>
         </label>
-        <p className="mt-2 text-xs leading-relaxed text-zinc-500">
-          Hari skip dalam kuota menjaga streak tanpa dihitung sebagai bolong.
-        </p>
+        <p className="mt-2 text-xs leading-relaxed text-zinc-500">{t.settings.graceHint}</p>
         <button
           type="submit"
           disabled={saving}
           className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 font-semibold text-zinc-950 disabled:opacity-50"
         >
           <Save size={17} />
-          {saving ? 'Menyimpan…' : 'Simpan pengaturan'}
+          {saving ? t.common.saving : t.settings.save}
         </button>
         {message && (
           <p role="status" className="mt-3 text-sm text-zinc-400">
@@ -160,22 +180,19 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
       <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4" aria-labelledby="backup-title">
         <div className="flex items-center gap-2 text-emerald-400">
           <DatabaseBackup size={20} />
-          <h2 id="backup-title" className="font-semibold text-white">Data & Backup</h2>
+          <h2 id="backup-title" className="font-semibold text-white">{t.settings.backupTitle}</h2>
         </div>
 
-        <p className="mt-2 text-sm leading-relaxed text-zinc-500">
-          Data tersimpan lokal di perangkat ini. Gunakan Export/Import JSON untuk cadangan atau memindahkan data.
-        </p>
+        <p className="mt-2 text-sm leading-relaxed text-zinc-500">{t.settings.backupDesc}</p>
 
         <p className="mt-3 text-sm text-zinc-400">
-          Backup terakhir:{' '}
+          {t.settings.lastBackup}{' '}
           {settings.last_backup_at
-            ? new Intl.DateTimeFormat('id-ID', {
+            ? new Intl.DateTimeFormat(intlLocale, {
                 dateStyle: 'long',
                 timeStyle: 'short',
-                timeZone: 'Asia/Jakarta',
               }).format(new Date(settings.last_backup_at))
-            : 'Belum ada backup'}
+            : t.settings.noBackup}
         </p>
 
         <input
@@ -193,7 +210,7 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
             onClick={() => void handleExport()}
             className="rounded-xl border border-zinc-700 px-3 py-2.5 text-sm font-medium text-zinc-200 hover:border-emerald-500 disabled:opacity-50"
           >
-            {backupBusy ? 'Memproses…' : 'Export JSON'}
+            {backupBusy ? t.settings.processing : t.settings.export}
           </button>
 
           <button
@@ -202,7 +219,7 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
             onClick={() => fileInputRef.current?.click()}
             className="rounded-xl border border-zinc-700 px-3 py-2.5 text-sm font-medium text-zinc-200 hover:border-emerald-500 disabled:opacity-50"
           >
-            Import JSON
+            {t.settings.import}
           </button>
         </div>
 
