@@ -190,6 +190,25 @@ export interface Translations {
     activeDaysLabel: string;
     externalLink: string;
     saveChanges: string;
+    basicSection: string;
+    advancedSection: string;
+    advancedFilled: string;
+    newCategory: string;
+    newCategoryName: string;
+    newCategoryAdd: string;
+    newCategoryCancel: string;
+    defaultCategoryName: string;
+    scheduleHelper: string;
+  };
+  starter: {
+    title: string;
+    subtitle: string;
+    apply: string;
+    applying: string;
+    applied: string;
+    alreadyApplied: string;
+    failed: string;
+    habitsCount: string;
   };
   timer: {
     focusTitle: string;
@@ -421,6 +440,25 @@ export const translations: Record<Locale, Translations> = {
       activeDaysLabel: 'Hari aktif',
       externalLink: 'Tautan eksternal',
       saveChanges: 'Simpan perubahan',
+      basicSection: 'Dasar',
+      advancedSection: 'Pengaturan lanjutan',
+      advancedFilled: 'Ada pengaturan lanjutan yang terisi',
+      newCategory: '+ Kategori baru',
+      newCategoryName: 'Nama kategori baru',
+      newCategoryAdd: 'Buat',
+      newCategoryCancel: 'Batal',
+      defaultCategoryName: 'Umum',
+      scheduleHelper: 'Jam sebelum 12.00 masuk kelompok Pagi; tanpa jam atau jam 12.00 ke atas masuk kelompok Fleksibel/Malam.',
+    },
+    starter: {
+      title: 'Mulai cepat dengan Starter Pack',
+      subtitle: 'Pilih paket siap pakai. Kategori dan habit dibuat otomatis, bisa diubah kapan saja.',
+      apply: 'Tambahkan paket',
+      applying: 'Menambahkan…',
+      applied: 'Paket ditambahkan: {created} habit baru.',
+      alreadyApplied: 'Semua habit di paket ini sudah ada.',
+      failed: 'Gagal menambahkan paket',
+      habitsCount: '{count} habit',
     },
     timer: {
       focusTitle: 'Timer fokus',
@@ -651,6 +689,25 @@ export const translations: Record<Locale, Translations> = {
       activeDaysLabel: 'Active days',
       externalLink: 'External link',
       saveChanges: 'Save changes',
+      basicSection: 'Basics',
+      advancedSection: 'Advanced settings',
+      advancedFilled: 'Some advanced settings are filled in',
+      newCategory: '+ New category',
+      newCategoryName: 'New category name',
+      newCategoryAdd: 'Create',
+      newCategoryCancel: 'Cancel',
+      defaultCategoryName: 'General',
+      scheduleHelper: 'Times before 12:00 go to Morning; no time or 12:00 onward go to Flexible/Evening.',
+    },
+    starter: {
+      title: 'Quick start with a Starter Pack',
+      subtitle: 'Pick a ready-made pack. Categories and habits are created automatically and can be edited anytime.',
+      apply: 'Add pack',
+      applying: 'Adding…',
+      applied: 'Pack added: {created} new habits.',
+      alreadyApplied: 'All habits in this pack already exist.',
+      failed: 'Failed to add pack',
+      habitsCount: '{count} habits',
     },
     timer: {
       focusTitle: 'Focus timer',
@@ -883,6 +940,25 @@ export const translations: Record<Locale, Translations> = {
       activeDaysLabel: 'Días activos',
       externalLink: 'Enlace externo',
       saveChanges: 'Guardar cambios',
+      basicSection: 'Básico',
+      advancedSection: 'Ajustes avanzados',
+      advancedFilled: 'Hay ajustes avanzados completados',
+      newCategory: '+ Nueva categoría',
+      newCategoryName: 'Nombre de la nueva categoría',
+      newCategoryAdd: 'Crear',
+      newCategoryCancel: 'Cancelar',
+      defaultCategoryName: 'General',
+      scheduleHelper: 'Las horas antes de las 12:00 van a Mañana; sin hora o desde las 12:00 van a Flexible/Noche.',
+    },
+    starter: {
+      title: 'Empieza rápido con un Starter Pack',
+      subtitle: 'Elige un paquete listo. Las categorías y hábitos se crean automáticamente y se pueden editar cuando quieras.',
+      apply: 'Añadir paquete',
+      applying: 'Añadiendo…',
+      applied: 'Paquete añadido: {created} hábitos nuevos.',
+      alreadyApplied: 'Todos los hábitos de este paquete ya existen.',
+      failed: 'No se pudo añadir el paquete',
+      habitsCount: '{count} hábitos',
     },
     timer: {
       focusTitle: 'Temporizador de enfoque',
@@ -1111,6 +1187,25 @@ export const translations: Record<Locale, Translations> = {
       activeDaysLabel: '启用日',
       externalLink: '外部链接',
       saveChanges: '保存更改',
+      basicSection: '基础',
+      advancedSection: '高级设置',
+      advancedFilled: '部分高级设置已填写',
+      newCategory: '+ 新分类',
+      newCategoryName: '新分类名称',
+      newCategoryAdd: '创建',
+      newCategoryCancel: '取消',
+      defaultCategoryName: '通用',
+      scheduleHelper: '12:00 前的时间归入“早晨”；未设置时间或 12:00 及之后归入“灵活/晚上”。',
+    },
+    starter: {
+      title: '用 Starter Pack 快速开始',
+      subtitle: '选择一个现成套餐。分类和习惯会自动创建，可随时修改。',
+      apply: '添加套餐',
+      applying: '添加中…',
+      applied: '已添加套餐：{created} 个新习惯。',
+      alreadyApplied: '此套餐中的所有习惯都已存在。',
+      failed: '添加套餐失败',
+      habitsCount: '{count} 个习惯',
     },
     timer: {
       focusTitle: '专注计时器',
@@ -1339,6 +1434,25 @@ export const translations: Record<Locale, Translations> = {
       activeDaysLabel: 'सक्रिय दिन',
       externalLink: 'बाहरी लिंक',
       saveChanges: 'बदलाव सहेजें',
+      basicSection: 'बुनियादी',
+      advancedSection: 'उन्नत सेटिंग्स',
+      advancedFilled: 'कुछ उन्नत सेटिंग्स भरी हुई हैं',
+      newCategory: '+ नई श्रेणी',
+      newCategoryName: 'नई श्रेणी का नाम',
+      newCategoryAdd: 'बनाएँ',
+      newCategoryCancel: 'रद्द करें',
+      defaultCategoryName: 'सामान्य',
+      scheduleHelper: '12:00 से पहले का समय सुबह समूह में जाता है; बिना समय या 12:00 के बाद लचीला/शाम समूह में।',
+    },
+    starter: {
+      title: 'स्टार्टर पैक से जल्दी शुरू करें',
+      subtitle: 'तैयार पैक चुनें। श्रेणियाँ और आदतें अपने आप बन जाती हैं और कभी भी बदली जा सकती हैं।',
+      apply: 'पैक जोड़ें',
+      applying: 'जोड़ा जा रहा है…',
+      applied: 'पैक जोड़ा गया: {created} नई आदतें।',
+      alreadyApplied: 'इस पैक की सभी आदतें पहले से मौजूद हैं।',
+      failed: 'पैक जोड़ने में विफल',
+      habitsCount: '{count} आदतें',
     },
     timer: {
       focusTitle: 'फ़ोकस टाइमर',
