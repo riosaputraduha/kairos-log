@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Archive, ArrowDown, ArrowUp, FolderPlus, Pencil, Plus, Target, Trash2, X } from 'lucide-react';
+import { Archive, ArrowDown, ArrowUp, ChevronDown, FolderPlus, Pencil, Plus, Target, Trash2, X } from 'lucide-react';
+import StarterPackList from './StarterPackList';
 import { habitRepository } from '../../data/dexieRepository';
 import type { Category, Dream, Habit } from '../../domain/types';
 import type { CategoryInput, DreamInput, HabitInput } from '../../data/repository';
@@ -13,6 +14,11 @@ const label = 'block text-sm text-zinc-300';
 interface HabitsPageProps { onChanged: () => void }
 type FormState = { kind: 'category' | 'dream' | 'habit'; item?: Category | Dream | Habit } | null;
 
+/** Field lanjutan yang punya nilai — dasar field `sort_order` karena selalu terisi. */
+function hasAdvancedValues(habit: Habit): boolean {
+  return Boolean(habit.dream_id || habit.tiny_version || habit.scheduled_time || habit.time_rule !== 'none' || habit.checkin_offset !== 0 || habit.external_url || habit.is_archived);
+}
+
 export default function HabitsPage({ onChanged }: HabitsPageProps) {
   const { intlLocale, t } = useLanguage();
   const days = weekdayShortLabels(intlLocale);
@@ -25,6 +31,9 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [advancedOpen, setAdvancedOpen] = useState(false);
+  const [newCategoryOpen, setNewCategoryOpen] = useState(false);
+  const [newCategoryName, setNewCategoryName] = useState('');
   const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
 
@@ -66,16 +75,42 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
     return () => { document.removeEventListener('keydown', onKeyDown); document.body.style.overflow = previous; previousFocus.current?.focus(); };
   }, [form]);
 
-  function open(kind: NonNullable<FormState>['kind'], item?: Category | Dream | Habit) {
+  async function open(kind: NonNullable<FormState>['kind'], item?: Category | Dream | Habit) {
     setError('');
+    setNewCategoryOpen(false);
+    setNewCategoryName('');
+    setAdvancedOpen(kind === 'habit' && item !== undefined && 'target_value' in item && hasAdvancedValues(item));
+    let currentCategories = categories;
+    if (kind === 'habit' && currentCategories.length === 0) {
+      try {
+        await habitRepository.saveCategory({ name: t.habits.defaultCategoryName, color: '#10b981', icon: 'Star', sort_order: 0 });
+        currentCategories = await habitRepository.listCategories();
+        setCategories(currentCategories);
+      } catch (reason) { setError(reason instanceof Error ? reason.message : t.habits.saveFailed); }
+    }
     setForm({ kind, item });
     if (kind === 'category') setDraft(item ? { ...item } : { name: '', color: '#10b981', icon: 'Star', sort_order: categories.length });
     if (kind === 'dream') setDraft(item ? { ...item } : { title: '', why_statement: '', target_date: '', status: 'active' });
     if (kind === 'habit') setDraft(item && 'target_value' in item ? { ...item, dream_id: item.dream_id ?? '', scheduled_time: item.scheduled_time ?? '', target_max: item.target_max ?? '', tiny_version: item.tiny_version ?? '', external_url: item.external_url ?? '', unit: item.unit ?? '' } : {
-      category_id: categories[0]?.id ?? '', dream_id: '', title: '', tiny_version: '', type: 'boolean', target_value: 1,
+      category_id: currentCategories[0]?.id ?? '', dream_id: '', title: '', tiny_version: '', type: 'boolean', target_value: 1,
       target_max: '', unit: '', scheduled_time: '', time_rule: 'none', checkin_offset: 0,
       schedule_days: [1, 2, 3, 4, 5, 6, 7], external_url: '', is_archived: false, sort_order: habits.length,
     });
+  }
+
+  async function quickAddCategory() {
+    const name = newCategoryName.trim();
+    if (!name) return;
+    setSaving(true);
+    setError('');
+    try {
+      const saved = await habitRepository.saveCategory({ name, color: '#10b981', icon: 'Star', sort_order: categories.length });
+      await load();
+      change('category_id', saved.id);
+      setNewCategoryName('');
+      setNewCategoryOpen(false);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : t.habits.saveFailed); }
+    finally { setSaving(false); }
   }
 
   function change(key: string, value: string | number | boolean | number[]) {
@@ -181,6 +216,7 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
       <section aria-labelledby="categories-title" className="space-y-3">
         <div className="flex items-center justify-between"><h2 id="categories-title" className="text-lg font-semibold text-white">{t.habits.categories}</h2><button type="button" onClick={() => open('category')} className="flex items-center gap-1.5 rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-200"><FolderPlus size={16} /> {t.common.add}</button></div>
         {categories.length === 0 ? <Empty text={t.habits.categoriesEmpty} /> : categories.map((category) => <div key={category.id} className="flex items-center gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3"><span className="size-3 shrink-0 rounded-full" style={{ backgroundColor: category.color }} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium text-white">{category.name}</p><p className="text-xs text-zinc-500">{category.icon} · {fill(t.habits.orderLabel, { order: category.sort_order })}</p></div><IconButton label={t.habits.editCategory} onClick={() => open('category', category)}><Pencil size={16} /></IconButton><IconButton label={t.habits.deleteCategory} onClick={() => void remove('category', category.id, fill(t.habits.deleteCategoryConfirm, { name: category.name }))}><Trash2 size={16} /></IconButton></div>)}
+        {categories.length === 0 && habits.length === 0 && <StarterPackList onApplied={async () => { await load(); onChanged(); }} />}
       </section>
 
       <section aria-labelledby="habits-title" className="space-y-3">
@@ -213,18 +249,32 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
               <label className={label}>{t.habits.status}<select value={String(draft.status ?? 'active')} onChange={(event) => change('status', event.target.value)} className={field}><option value="active">{t.habits.statusActive}</option><option value="achieved">{t.habits.statusAchieved}</option><option value="paused">{t.habits.statusPaused}</option></select></label>
             </>}
             {form.kind === 'habit' && <>
+              <p className="text-xs font-medium uppercase tracking-[0.18em] text-emerald-400">{t.habits.basicSection}</p>
               <label className={label}>{t.habits.habitTitle}<input required autoFocus maxLength={160} value={String(draft.title ?? '')} onChange={(event) => change('title', event.target.value)} className={field} /></label>
-              <label className={label}>{t.habits.categoryLabel}<select required value={String(draft.category_id ?? '')} onChange={(event) => change('category_id', event.target.value)} className={field}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
-              <label className={label}>{t.habits.dreamOptional}<select value={String(draft.dream_id ?? '')} onChange={(event) => change('dream_id', event.target.value)} className={field}><option value="">{t.habits.noDream}</option>{dreams.map((dream) => <option key={dream.id} value={dream.id}>{dream.title}</option>)}</select></label>
-              <label className={label}>{t.habits.minimumVersionLabel}<textarea rows={2} maxLength={500} value={String(draft.tiny_version ?? '')} onChange={(event) => change('tiny_version', event.target.value)} className={field} /></label>
-              <div className="grid grid-cols-2 gap-3"><label className={label}>{t.habits.type}<select value={String(draft.type)} onChange={(event) => change('type', event.target.value)} className={field}><option value="boolean">boolean</option><option value="count">count</option><option value="duration">duration</option></select></label><label className={label}>{t.habits.unit}<input maxLength={30} value={String(draft.unit ?? '')} onChange={(event) => change('unit', event.target.value)} className={field} /></label></div>
-              <div className="grid grid-cols-2 gap-3"><label className={label}>{t.habits.target}<input required disabled={draft.type === 'boolean'} type="number" min="0.01" step="any" value={Number(draft.target_value ?? 1)} onChange={(event) => change('target_value', Number(event.target.value))} className={field} /></label><label className={label}>{t.habits.targetMax}<input type="number" min="0.01" step="any" value={String(draft.target_max ?? '')} onChange={(event) => change('target_max', event.target.value === '' ? '' : Number(event.target.value))} className={field} /></label></div>
-              <div className="grid grid-cols-2 gap-3"><label className={label}>{t.habits.scheduleTime}<input type="time" value={String(draft.scheduled_time ?? '')} onChange={(event) => change('scheduled_time', event.target.value)} className={field} /></label><label className={label}>{t.habits.timeRule}<select value={String(draft.time_rule)} onChange={(event) => change('time_rule', event.target.value)} className={field}><option value="none">{t.habits.timeRuleNone}</option><option value="before_time">{t.habits.timeRuleBefore}</option></select></label></div>
-              <label className={label}>{t.habits.checkinLabel}<select value={Number(draft.checkin_offset)} onChange={(event) => change('checkin_offset', Number(event.target.value))} className={field}><option value={0}>{t.habits.sameDay}</option><option value={-1}>{t.habits.nextMorning}</option></select></label>
+              <div>
+                <label className={label}>{t.habits.categoryLabel}<select required value={String(draft.category_id ?? '')} onChange={(event) => change('category_id', event.target.value)} className={field}>{categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></label>
+                {newCategoryOpen ? <div className="mt-2 flex gap-2"><input autoFocus aria-label={t.habits.newCategoryName} placeholder={t.habits.newCategoryName} maxLength={80} value={newCategoryName} onChange={(event) => setNewCategoryName(event.target.value)} className={`${field} mt-0 flex-1`} /><button type="button" disabled={saving || !newCategoryName.trim()} onClick={() => void quickAddCategory()} className="rounded-xl bg-emerald-500 px-3 text-sm font-semibold text-zinc-950 disabled:opacity-40">{t.habits.newCategoryAdd}</button><button type="button" onClick={() => { setNewCategoryOpen(false); setNewCategoryName(''); }} className="rounded-xl border border-zinc-700 px-3 text-sm text-zinc-300">{t.habits.newCategoryCancel}</button></div> : <button type="button" onClick={() => setNewCategoryOpen(true)} className="mt-2 text-xs font-medium text-emerald-400 hover:text-emerald-300">{t.habits.newCategory}</button>}
+              </div>
+              <div className="grid grid-cols-2 gap-3"><label className={label}>{t.habits.type}<select value={String(draft.type)} onChange={(event) => change('type', event.target.value)} className={field}><option value="boolean">boolean</option><option value="count">count</option><option value="duration">duration</option></select></label>{draft.type !== 'boolean' ? <label className={label}>{t.habits.unit}<input maxLength={30} value={String(draft.unit ?? '')} onChange={(event) => change('unit', event.target.value)} className={field} /></label> : <div />}</div>
+              <label className={label}>{t.habits.target}<input required disabled={draft.type === 'boolean'} type="number" min="0.01" step="any" value={Number(draft.target_value ?? 1)} onChange={(event) => change('target_value', Number(event.target.value))} className={field} /></label>
               <fieldset><legend className="text-sm text-zinc-300">{t.habits.activeDaysLabel}</legend><div className="mt-2 grid grid-cols-7 gap-1">{days.map((day, index) => { const value = index + 1; const selected = (draft.schedule_days as number[]).includes(value); return <label key={day} className={`cursor-pointer rounded-lg border px-1 py-2 text-center text-xs ${selected ? 'border-emerald-500 bg-emerald-950 text-emerald-300' : 'border-zinc-700 text-zinc-400'}`}><input type="checkbox" className="sr-only" checked={selected} onChange={() => change('schedule_days', selected ? (draft.schedule_days as number[]).filter((item) => item !== value) : [...(draft.schedule_days as number[]), value].sort())} />{day}</label>; })}</div></fieldset>
-              <label className={label}>{t.habits.externalLink}<input type="url" placeholder="https://…" value={String(draft.external_url ?? '')} onChange={(event) => change('external_url', event.target.value)} className={field} /></label>
-              <label className={label}>{t.habits.order}<input required type="number" min="0" step="1" value={Number(draft.sort_order ?? 0)} onChange={(event) => change('sort_order', Number(event.target.value))} className={field} /></label>
-              <label className="flex items-center gap-3 text-sm text-zinc-300"><input type="checkbox" checked={Boolean(draft.is_archived)} onChange={(event) => change('is_archived', event.target.checked)} className="size-4 accent-emerald-500" /> {t.habits.archiveHabit}</label>
+              <div className="border-t border-zinc-800 pt-4">
+                <button type="button" aria-expanded={advancedOpen} onClick={() => setAdvancedOpen((value) => !value)} className="flex w-full items-center justify-between gap-2 text-left text-sm font-medium text-zinc-300">
+                  <span className="flex items-center gap-2">{t.habits.advancedSection}{!advancedOpen && form.item && 'target_value' in form.item && hasAdvancedValues(form.item) && <span className="inline-block size-2 rounded-full bg-emerald-400" title={t.habits.advancedFilled} aria-label={t.habits.advancedFilled} role="img" />}</span>
+                  <ChevronDown size={18} className={`shrink-0 transition-transform ${advancedOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {advancedOpen && <div className="mt-4 space-y-4">
+                  <label className={label}>{t.habits.dreamOptional}<select value={String(draft.dream_id ?? '')} onChange={(event) => change('dream_id', event.target.value)} className={field}><option value="">{t.habits.noDream}</option>{dreams.map((dream) => <option key={dream.id} value={dream.id}>{dream.title}</option>)}</select></label>
+                  <label className={label}>{t.habits.minimumVersionLabel}<textarea rows={2} maxLength={500} value={String(draft.tiny_version ?? '')} onChange={(event) => change('tiny_version', event.target.value)} className={field} /></label>
+                  <div className="grid grid-cols-2 gap-3"><label className={label}>{t.habits.scheduleTime}<input type="time" value={String(draft.scheduled_time ?? '')} onChange={(event) => change('scheduled_time', event.target.value)} className={field} /></label><label className={label}>{t.habits.timeRule}<select value={String(draft.time_rule)} onChange={(event) => change('time_rule', event.target.value)} className={field}><option value="none">{t.habits.timeRuleNone}</option><option value="before_time">{t.habits.timeRuleBefore}</option></select></label></div>
+                  <p className="text-xs leading-relaxed text-zinc-500">{t.habits.scheduleHelper}</p>
+                  <label className={label}>{t.habits.targetMax}<input type="number" min="0.01" step="any" value={String(draft.target_max ?? '')} onChange={(event) => change('target_max', event.target.value === '' ? '' : Number(event.target.value))} className={field} /></label>
+                  <label className={label}>{t.habits.checkinLabel}<select value={Number(draft.checkin_offset)} onChange={(event) => change('checkin_offset', Number(event.target.value))} className={field}><option value={0}>{t.habits.sameDay}</option><option value={-1}>{t.habits.nextMorning}</option></select></label>
+                  <label className={label}>{t.habits.externalLink}<input type="url" placeholder="https://…" value={String(draft.external_url ?? '')} onChange={(event) => change('external_url', event.target.value)} className={field} /></label>
+                  <label className={label}>{t.habits.order}<input required type="number" min="0" step="1" value={Number(draft.sort_order ?? 0)} onChange={(event) => change('sort_order', Number(event.target.value))} className={field} /></label>
+                  {form.item && <label className="flex items-center gap-3 text-sm text-zinc-300"><input type="checkbox" checked={Boolean(draft.is_archived)} onChange={(event) => change('is_archived', event.target.checked)} className="size-4 accent-emerald-500" /> {t.habits.archiveHabit}</label>}
+                </div>}
+              </div>
             </>}
           </div>
           <button type="submit" disabled={saving || (form.kind === 'habit' && (draft.schedule_days as number[]).length === 0)} className="mt-6 w-full rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-zinc-950 disabled:opacity-40">{saving ? t.common.saving : t.habits.saveChanges}</button>

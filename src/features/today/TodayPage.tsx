@@ -9,6 +9,7 @@ import { formatISODate, localTimeNow } from '../../i18n/format';
 import { fill } from '../../i18n/translations';
 import HabitCheckinCard from './HabitCheckinCard';
 import ReflectionForm from './ReflectionForm';
+import StarterPackList from '../habits/StarterPackList';
 import { dailyProgress, getTimeGroup, needsLastNightConfirmation } from './todayRules';
 
 const groups = [
@@ -127,6 +128,7 @@ export default function TodayPage({ onOpenHabits }: TodayPageProps) {
 
       {!loading && habits.length === 0 && <section className="rounded-3xl border border-dashed border-zinc-700 px-6 py-10 text-center">
         <Leaf className="mx-auto text-emerald-500" size={32} /><h2 className="mt-4 text-lg font-semibold text-white">{t.today.emptyTitle}</h2><p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-zinc-500">{t.today.emptyBody}</p><button type="button" onClick={onOpenHabits} className="mt-5 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-zinc-950">{t.today.emptyAction}</button>
+        <div className="mx-auto mt-6 max-w-md text-left"><StarterPackList onApplied={load} /></div>
       </section>}
 
       {groups.map(({ id, icon: Icon }) => {
