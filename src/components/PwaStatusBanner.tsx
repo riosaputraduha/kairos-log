@@ -42,7 +42,7 @@ export default function PwaStatusBanner() {
   const Icon = isUpdate ? RefreshCw : Download;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 px-4 pb-2">
+    <div data-pwa-banner className="pointer-events-none fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-40 px-4 pb-2">
       <div
         role="status"
         aria-live="polite"
