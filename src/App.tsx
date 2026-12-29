@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import BottomNav, { type Tab } from './components/BottomNav';
 import PwaStatusBanner from './components/PwaStatusBanner';
+import SplashScreen from './components/SplashScreen';
 import { DEFAULT_SETTINGS, habitRepository } from './data/dexieRepository';
 import type { AppSettings } from './domain/types';
 import TodayPage from './features/today/TodayPage';
@@ -27,6 +28,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-zinc-50 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-100">
+      <SplashScreen />
       <main className="mx-auto w-full max-w-lg px-4 pb-28 pt-5 sm:px-6">
         {tab === 'today' && <TodayPage key={revision} onOpenHabits={() => setTab('habits')} />}
         {tab === 'progress' && <ProgressPage key={revision} />}

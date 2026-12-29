@@ -79,3 +79,26 @@ button:disabled { cursor: not-allowed; }
 .toast-above-nav { bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
 body:has([data-pwa-banner]) .toast-above-nav { bottom: calc(12rem + env(safe-area-inset-bottom)); }
 ::selection { background: #064e3b; color: #ecfdf5; }
+
+@keyframes splash-in {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes splash-glow {
+  0% { filter: drop-shadow(0 0 0 rgb(45 212 191 / 0)); }
+  60% { filter: drop-shadow(0 0 18px rgb(45 212 191 / 0.45)) drop-shadow(0 0 28px rgb(245 158 11 / 0.25)); }
+  100% { filter: drop-shadow(0 0 10px rgb(45 212 191 / 0.25)); }
+}
+@keyframes splash-text {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes splash-out {
+  to { opacity: 0; }
+}
+.splash-logo { animation: splash-in 0.5s ease-out both, splash-glow 1.2s ease-in-out both; }
+.splash-text { animation: splash-text 0.45s ease-out 0.3s both; }
+.splash-leave { animation: splash-out 0.25s ease-in both; }
+@media (prefers-reduced-motion: reduce) {
+  .splash { display: none; }
+}
