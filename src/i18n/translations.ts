@@ -251,6 +251,15 @@ export interface Translations {
     exportFailed: string;
     importFailed: string;
   };
+  pwa: {
+    updateTitle: string;
+    updateDesc: string;
+    updateAction: string;
+    installTitle: string;
+    installDesc: string;
+    installAction: string;
+    later: string;
+  };
 }
 
 export const translations: Record<Locale, Translations> = {
@@ -502,6 +511,15 @@ export const translations: Record<Locale, Translations> = {
       exportFailed: 'Gagal mengekspor data.',
       importFailed: 'Gagal mengimpor file JSON.',
     },
+    pwa: {
+      updateTitle: 'Versi baru tersedia',
+      updateDesc: 'Perbarui Kairos untuk memakai versi terbaru.',
+      updateAction: 'Perbarui sekarang',
+      installTitle: 'Pasang Kairos',
+      installDesc: 'Pasang Kairos di perangkatmu untuk akses cepat dan offline.',
+      installAction: 'Install',
+      later: 'Nanti',
+    },
   },
   en: {
     nav: { today: 'Today', progress: 'Progress', habits: 'Habits', settings: 'Settings' },
@@ -751,6 +769,15 @@ export const translations: Record<Locale, Translations> = {
       importSuccess: 'Imported {habits} habits and {logs} logs. Reloading…',
       exportFailed: 'Failed to export data.',
       importFailed: 'Failed to import the JSON file.',
+    },
+    pwa: {
+      updateTitle: 'New version available',
+      updateDesc: 'Update Kairos to use the latest version.',
+      updateAction: 'Update now',
+      installTitle: 'Install Kairos',
+      installDesc: 'Install Kairos on your device for quick, offline access.',
+      installAction: 'Install',
+      later: 'Later',
     },
   },
   es: {
@@ -1003,6 +1030,15 @@ export const translations: Record<Locale, Translations> = {
       exportFailed: 'No se pudieron exportar los datos.',
       importFailed: 'No se pudo importar el archivo JSON.',
     },
+    pwa: {
+      updateTitle: 'Nueva versión disponible',
+      updateDesc: 'Actualiza Kairos para usar la última versión.',
+      updateAction: 'Actualizar ahora',
+      installTitle: 'Instala Kairos',
+      installDesc: 'Instala Kairos en tu dispositivo para un acceso rápido y sin conexión.',
+      installAction: 'Instalar',
+      later: 'Ahora no',
+    },
   },
   zh: {
     nav: { today: '今天', progress: '进度', habits: '习惯', settings: '设置' },
@@ -1247,6 +1283,15 @@ export const translations: Record<Locale, Translations> = {
       importSuccess: '已导入 {habits} 个习惯和 {logs} 条记录。正在重新加载…',
       exportFailed: '数据导出失败。',
       importFailed: 'JSON 文件导入失败。',
+    },
+    pwa: {
+      updateTitle: '新版本可用',
+      updateDesc: '更新 Kairos 以使用最新版本。',
+      updateAction: '立即更新',
+      installTitle: '安装 Kairos',
+      installDesc: '将 Kairos 安装到你的设备，随时快速离线访问。',
+      installAction: '安装',
+      later: '稍后',
     },
   },
   hi: {
@@ -1495,6 +1540,15 @@ export const translations: Record<Locale, Translations> = {
       importSuccess: '{habits} आदतें और {logs} लॉग आयात हुए। पुनः लोड हो रहा है…',
       exportFailed: 'डेटा निर्यात नहीं हो सका।',
       importFailed: 'JSON फ़ाइल आयात नहीं हो सकी।',
+    },
+    pwa: {
+      updateTitle: 'नया संस्करण उपलब्ध है',
+      updateDesc: 'नवीनतम संस्करण के लिए Kairos अपडेट करें।',
+      updateAction: 'अभी अपडेट करें',
+      installTitle: 'Kairos इंस्टॉल करें',
+      installDesc: 'तेज़ ऑफ़लाइन एक्सेस के लिए Kairos को अपने डिवाइस पर इंस्टॉल करें।',
+      installAction: 'इंस्टॉल करें',
+      later: 'बाद में',
     },
   },
 };
