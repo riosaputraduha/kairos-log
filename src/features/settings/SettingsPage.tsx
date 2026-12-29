@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { Check, DatabaseBackup, Globe, Moon, Save, Sun } from 'lucide-react';
+import { Bug, Check, Code, DatabaseBackup, ExternalLink, Globe, Info, Moon, Save, Sun } from 'lucide-react';
 import { exportAllData, importAllData } from '../../data/backup';
 import { DEFAULT_SETTINGS, habitRepository } from '../../data/dexieRepository';
 import type { AppSettings } from '../../domain/types';
@@ -10,6 +10,17 @@ import { LOCALE_OPTIONS, type Locale } from '../../i18n/types';
 interface SettingsPageProps {
   settings: AppSettings;
   onChange: (settings: AppSettings) => void;
+}
+
+const REPO_URL = 'https://github.com/riosaputraduha/kairos-log';
+const ISSUES_NEW_URL = `${REPO_URL}/issues/new`;
+const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
+
+function isStandaloneMode(): boolean {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
 }
 
 export default function SettingsPage({ settings, onChange }: SettingsPageProps) {
@@ -228,6 +239,66 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
             {backupMessage}
           </p>
         )}
+      </section>
+
+      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4" aria-labelledby="about-title">
+        <div className="flex items-center gap-2 text-emerald-400">
+          <Info size={20} aria-hidden="true" />
+          <h2 id="about-title" className="font-semibold text-white">{t.about.title}</h2>
+        </div>
+
+        <dl className="mt-4 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <dt className="text-zinc-500">{t.about.version}</dt>
+            <dd className="font-medium text-zinc-200">Kairos v{__APP_VERSION__}</dd>
+          </div>
+        </dl>
+
+        <div className="mt-4 grid gap-2">
+          <a
+            href={REPO_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-2 rounded-xl border border-zinc-700 px-3 py-2.5 text-sm font-medium text-zinc-200 hover:border-emerald-500"
+          >
+            <span className="flex items-center gap-2">
+              <Code size={16} aria-hidden="true" className="text-emerald-400" />
+              {t.about.repository}
+            </span>
+            <ExternalLink size={14} aria-hidden="true" className="text-zinc-500" />
+          </a>
+          <a
+            href={`${ISSUES_NEW_URL}?${new URLSearchParams({
+              title: t.about.feedbackTitle,
+              body: fill(t.about.feedbackBody, {
+                version: __APP_VERSION__,
+                locale,
+                mode: isStandaloneMode() ? t.about.standalone : t.about.browser,
+              }),
+            }).toString()}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-2 rounded-xl border border-zinc-700 px-3 py-2.5 text-sm font-medium text-zinc-200 hover:border-emerald-500"
+          >
+            <span className="flex items-center gap-2">
+              <Bug size={16} aria-hidden="true" className="text-emerald-400" />
+              {t.about.feedback}
+            </span>
+            <ExternalLink size={14} aria-hidden="true" className="text-zinc-500" />
+          </a>
+        </div>
+
+        <p className="mt-4 border-t border-zinc-800 pt-3 text-center text-xs text-zinc-500">
+          <span>{t.about.license}: </span>
+          <a
+            href={LICENSE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="underline-offset-2 hover:text-zinc-300 hover:underline"
+          >
+            MIT License · © 2026 Rio Saputra Duha
+          </a>
+        </p>
       </section>
     </div>
   );
