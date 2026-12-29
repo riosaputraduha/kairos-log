@@ -261,6 +261,17 @@ export interface Translations {
     exportFailed: string;
     importFailed: string;
   };
+  about: {
+    title: string;
+    version: string;
+    repository: string;
+    feedback: string;
+    feedbackTitle: string;
+    feedbackBody: string;
+    license: string;
+    standalone: string;
+    browser: string;
+  };
   pwa: {
     updateTitle: string;
     updateDesc: string;
@@ -531,6 +542,17 @@ export const translations: Record<Locale, Translations> = {
       exportFailed: 'Gagal mengekspor data.',
       importFailed: 'Gagal mengimpor file JSON.',
     },
+    about: {
+      title: 'Tentang Aplikasi',
+      version: 'Versi',
+      repository: 'Repositori GitHub',
+      feedback: 'Kirim Saran / Lapor Bug',
+      feedbackTitle: '[Umpan Balik] ',
+      feedbackBody: 'Jelaskan saran atau bug yang kamu temui:\n\n---\nVersion: v{version}\nLanguage: {locale}\nMode: {mode}\n',
+      license: 'Lisensi',
+      standalone: 'PWA (standalone)',
+      browser: 'Browser',
+    },
     pwa: {
       updateTitle: 'Versi baru tersedia',
       updateDesc: 'Perbarui Kairos untuk memakai versi terbaru.',
@@ -799,6 +821,17 @@ export const translations: Record<Locale, Translations> = {
       importSuccess: 'Imported {habits} habits and {logs} logs. Reloading…',
       exportFailed: 'Failed to export data.',
       importFailed: 'Failed to import the JSON file.',
+    },
+    about: {
+      title: 'About',
+      version: 'Version',
+      repository: 'GitHub Repository',
+      feedback: 'Send Feedback / Report Bug',
+      feedbackTitle: '[Feedback] ',
+      feedbackBody: 'Describe your suggestion or the bug you found:\n\n---\nVersion: v{version}\nLanguage: {locale}\nMode: {mode}\n',
+      license: 'License',
+      standalone: 'PWA (standalone)',
+      browser: 'Browser',
     },
     pwa: {
       updateTitle: 'New version available',
@@ -1070,6 +1103,17 @@ export const translations: Record<Locale, Translations> = {
       exportFailed: 'No se pudieron exportar los datos.',
       importFailed: 'No se pudo importar el archivo JSON.',
     },
+    about: {
+      title: 'Acerca de la aplicación',
+      version: 'Versión',
+      repository: 'Repositorio de GitHub',
+      feedback: 'Enviar sugerencia / Reportar error',
+      feedbackTitle: '[Comentarios] ',
+      feedbackBody: 'Describe tu sugerencia o el error que encontraste:\n\n---\nVersion: v{version}\nLanguage: {locale}\nMode: {mode}\n',
+      license: 'Licencia',
+      standalone: 'PWA (standalone)',
+      browser: 'Navegador',
+    },
     pwa: {
       updateTitle: 'Nueva versión disponible',
       updateDesc: 'Actualiza Kairos para usar la última versión.',
@@ -1333,6 +1377,17 @@ export const translations: Record<Locale, Translations> = {
       importSuccess: '已导入 {habits} 个习惯和 {logs} 条记录。正在重新加载…',
       exportFailed: '数据导出失败。',
       importFailed: 'JSON 文件导入失败。',
+    },
+    about: {
+      title: '关于应用',
+      version: '版本',
+      repository: 'GitHub 仓库',
+      feedback: '反馈建议 / 报告问题',
+      feedbackTitle: '[反馈] ',
+      feedbackBody: '请描述你的建议或遇到的问题：\n\n---\nVersion: v{version}\nLanguage: {locale}\nMode: {mode}\n',
+      license: '许可证',
+      standalone: 'PWA（独立模式）',
+      browser: '浏览器',
     },
     pwa: {
       updateTitle: '新版本可用',
@@ -1600,6 +1655,17 @@ export const translations: Record<Locale, Translations> = {
       importSuccess: '{habits} आदतें और {logs} लॉग आयात हुए। पुनः लोड हो रहा है…',
       exportFailed: 'डेटा निर्यात नहीं हो सका।',
       importFailed: 'JSON फ़ाइल आयात नहीं हो सकी।',
+    },
+    about: {
+      title: 'ऐप के बारे में',
+      version: 'संस्करण',
+      repository: 'GitHub रिपॉज़िटरी',
+      feedback: 'सुझाव भेजें / बग रिपोर्ट करें',
+      feedbackTitle: '[प्रतिक्रिया] ',
+      feedbackBody: 'अपना सुझाव या मिला बग बताएँ:\n\n---\nVersion: v{version}\nLanguage: {locale}\nMode: {mode}\n',
+      license: 'लाइसेंस',
+      standalone: 'PWA (स्टैंडअलोन)',
+      browser: 'ब्राउज़र',
     },
     pwa: {
       updateTitle: 'नया संस्करण उपलब्ध है',
