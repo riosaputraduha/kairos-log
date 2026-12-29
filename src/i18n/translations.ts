@@ -54,6 +54,16 @@ export interface Translations {
     startSeconds: string;
     minimumDone: string;
     noteLabel: string;
+    previousDay: string;
+    nextDay: string;
+    backToToday: string;
+    undo: string;
+    toastFull: string;
+    toastMinimum: string;
+    toastSkip: string;
+    toastPartial: string;
+    toastRemoved: string;
+    toastUndone: string;
   };
   reflection: {
     title: string;
@@ -310,6 +320,16 @@ export const translations: Record<Locale, Translations> = {
       startSeconds: 'Mulai {seconds}s',
       minimumDone: 'Sudah versi minimum',
       noteLabel: 'Catatan: {note}',
+      previousDay: 'Hari sebelumnya',
+      nextDay: 'Hari berikutnya',
+      backToToday: 'Kembali ke hari ini',
+      undo: 'Urungkan',
+      toastFull: 'Habit ditandai selesai',
+      toastMinimum: 'Habit dicatat versi minimum',
+      toastSkip: 'Habit dilewati',
+      toastPartial: 'Check-in disimpan',
+      toastRemoved: 'Check-in dibatalkan',
+      toastUndone: 'Check-in diurungkan',
     },
     reflection: {
       title: 'Refleksi malam',
@@ -568,6 +588,16 @@ export const translations: Record<Locale, Translations> = {
       startSeconds: 'Start {seconds}s',
       minimumDone: 'Minimum version done',
       noteLabel: 'Note: {note}',
+      previousDay: 'Previous day',
+      nextDay: 'Next day',
+      backToToday: 'Back to today',
+      undo: 'Undo',
+      toastFull: 'Habit marked complete',
+      toastMinimum: 'Habit logged as minimum version',
+      toastSkip: 'Habit skipped',
+      toastPartial: 'Check-in saved',
+      toastRemoved: 'Check-in removed',
+      toastUndone: 'Check-in undone',
     },
     reflection: {
       title: 'Evening reflection',
@@ -828,6 +858,16 @@ export const translations: Record<Locale, Translations> = {
       startSeconds: 'Iniciar {seconds}s',
       minimumDone: 'Ya hice la versión mínima',
       noteLabel: 'Nota: {note}',
+      previousDay: 'Día anterior',
+      nextDay: 'Día siguiente',
+      backToToday: 'Volver a hoy',
+      undo: 'Deshacer',
+      toastFull: 'Hábito marcado como hecho',
+      toastMinimum: 'Hábito registrado como versión mínima',
+      toastSkip: 'Hábito omitido',
+      toastPartial: 'Registro guardado',
+      toastRemoved: 'Registro eliminado',
+      toastUndone: 'Registro deshecho',
     },
     reflection: {
       title: 'Reflexión nocturna',
@@ -1087,6 +1127,16 @@ export const translations: Record<Locale, Translations> = {
       startSeconds: '开始 {seconds} 秒',
       minimumDone: '已完成最低版本',
       noteLabel: '备注：{note}',
+      previousDay: '前一天',
+      nextDay: '后一天',
+      backToToday: '回到今天',
+      undo: '撤销',
+      toastFull: '习惯已标记完成',
+      toastMinimum: '习惯已记录为最低版本',
+      toastSkip: '已跳过习惯',
+      toastPartial: '打卡已保存',
+      toastRemoved: '打卡已取消',
+      toastUndone: '打卡已撤销',
     },
     reflection: {
       title: '晚间反思',
@@ -1341,6 +1391,16 @@ export const translations: Record<Locale, Translations> = {
       startSeconds: '{seconds} सेकंड शुरू करें',
       minimumDone: 'न्यूनतम संस्करण हो गया',
       noteLabel: 'नोट: {note}',
+      previousDay: 'पिछला दिन',
+      nextDay: 'अगला दिन',
+      backToToday: 'आज पर वापस जाएँ',
+      undo: 'पूर्ववत करें',
+      toastFull: 'आदत पूर्ण चिह्नित',
+      toastMinimum: 'आदत न्यूनतम संस्करण में दर्ज',
+      toastSkip: 'आदत छोड़ी गई',
+      toastPartial: 'चेक-इन सहेजा गया',
+      toastRemoved: 'चेक-इन हटाया गया',
+      toastUndone: 'चेक-इन पूर्ववत किया गया',
     },
     reflection: {
       title: 'शाम का चिंतन',
