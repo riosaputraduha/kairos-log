@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import BottomNav, { type Tab } from './components/BottomNav';
+import PwaStatusBanner from './components/PwaStatusBanner';
 import { DEFAULT_SETTINGS, habitRepository } from './data/dexieRepository';
 import type { AppSettings } from './domain/types';
 import TodayPage from './features/today/TodayPage';
@@ -32,6 +33,7 @@ export default function App() {
         {tab === 'habits' && <HabitsPage key={revision} onChanged={() => setRevision((value) => value + 1)} />}
         {tab === 'settings' && <SettingsPage settings={settings} onChange={setSettings} />}
       </main>
+      <PwaStatusBanner />
       <BottomNav active={tab} onChange={setTab} />
     </div>
   );
