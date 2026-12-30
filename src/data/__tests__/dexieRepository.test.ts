@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { afterEach, describe, expect, it } from 'vitest';
 import { KairosDatabase } from '../db';
 import { DexieHabitRepository } from '../dexieRepository';
+import type { Habit } from '../../domain/types';
 
 const databases: KairosDatabase[] = [];
 async function setup() {
@@ -13,7 +14,7 @@ async function setup() {
     category_id: category.id, title: 'Uji target', type: 'duration', target_value: 60, target_max: 120,
     time_rule: 'none', checkin_offset: -1, schedule_days: [1, 2, 3, 4, 5, 6, 7], is_archived: false, sort_order: 0,
   });
-  return { repository, habit };
+  return { database, repository, habit, category };
 }
 
 afterEach(async () => {
@@ -90,5 +91,37 @@ describe('DexieHabitRepository', () => {
     await expect(repository.saveSettings({ grace_days_per_week: 2 })).resolves.toMatchObject({ grace_days_per_week: 2, theme: 'dark' });
     await expect(repository.listReflections()).resolves.toHaveLength(1);
     await expect(repository.saveReflection({ log_date: '2026-12-26', mood: 6 })).rejects.toThrow('Mood');
+  });
+
+  it('mengurutkan habit berdasarkan sort_order dan tetap menampilkan data lama tanpa sort_order', async () => {
+    const { database, repository, habit, category } = await setup();
+    const second = await repository.saveHabit({
+      category_id: category.id, title: 'Kedua', type: 'boolean', target_value: 1,
+      time_rule: 'none', checkin_offset: 0, schedule_days: [1], is_archived: false, sort_order: 5,
+    });
+    const legacy = {
+      id: 'legacy', category_id: category.id, title: 'Lama', type: 'boolean', target_value: 1,
+      time_rule: 'none', checkin_offset: 0, schedule_days: [1], is_archived: false,
+      created_at: '2026-01-01T00:00:00.000Z',
+    } as unknown as Habit;
+    await database.habits.put(legacy);
+    expect((await repository.listHabits()).map((item) => item.id)).toEqual([habit.id, second.id, 'legacy']);
+  });
+
+  it('menukar urutan habit dalam satu transaksi dan menolak urutan tidak valid', async () => {
+    const { repository, habit, category } = await setup();
+    const second = await repository.saveHabit({
+      category_id: category.id, title: 'Kedua', type: 'boolean', target_value: 1,
+      time_rule: 'none', checkin_offset: 0, schedule_days: [1], is_archived: false, sort_order: 1,
+    });
+    await repository.updateHabitOrder([
+      { id: habit.id, sort_order: 1 },
+      { id: second.id, sort_order: 0 },
+    ]);
+    expect((await repository.listHabits()).map((item) => item.id)).toEqual([second.id, habit.id]);
+
+    await expect(repository.updateHabitOrder([{ id: habit.id, sort_order: -1 }])).rejects.toThrow('Urutan');
+    await expect(repository.updateHabitOrder([{ id: habit.id, sort_order: 1.5 }])).rejects.toThrow('Urutan');
+    expect((await repository.listHabits()).map((item) => item.id)).toEqual([second.id, habit.id]);
   });
 });
