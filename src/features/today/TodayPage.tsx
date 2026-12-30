@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { CalendarDays, Check, ChevronLeft, ChevronRight, Leaf, MoonStar, Sunrise, Sun, X } from 'lucide-react';
+import BackupReminderCard from '../../components/BackupReminderCard';
 import ProgressRing from '../../components/ProgressRing';
+import { dismissBackupReminder, isBackupReminderDismissed, readLastBackupAt } from '../../data/backup';
+import { needsBackupReminder } from '../../domain/backupStatus';
 import { addDays, getWIBDate, isScheduledOn } from '../../domain/dateUtils';
 import type { AppSettings, DailyReflection, Habit, HabitLog, HabitLogInput, HabitLogStatus, ISODate } from '../../domain/types';
 import { habitRepository } from '../../data/dexieRepository';
@@ -30,16 +33,21 @@ interface UndoToast {
 
 interface TodayPageProps {
   onOpenHabits: () => void;
+  onOpenSettings: () => void;
 }
 
-export default function TodayPage({ onOpenHabits }: TodayPageProps) {
+export default function TodayPage({ onOpenHabits, onOpenSettings }: TodayPageProps) {
   const { intlLocale, t } = useLanguage();
   const [today] = useState(getWIBDate);
   const [selectedDate, setSelectedDate] = useState<ISODate>(today);
   const [habits, setHabits] = useState<Habit[]>([]);
+  const [habitCount, setHabitCount] = useState(0);
   const [logs, setLogs] = useState<HabitLog[]>([]);
   const [settings, setSettings] = useState<AppSettings | null>(null);
   const [reflection, setReflection] = useState<DailyReflection | undefined>();
+  const [backupAt, setBackupAt] = useState<string | null>(() => readLastBackupAt());
+  const [reminderDismissed, setReminderDismissed] = useState(isBackupReminderDismissed);
+  const [backupNotice, setBackupNotice] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [pending, setPending] = useState<string | null>(null);
@@ -61,6 +69,7 @@ export default function TodayPage({ onOpenHabits }: TodayPageProps) {
         habitRepository.getReflection(selectedDate),
       ]);
       setHabits(nextHabits.filter((habit) => !habit.is_archived));
+      setHabitCount(nextHabits.length);
       setLogs(nextLogs);
       setSettings(nextSettings);
       setReflection(nextReflection);
@@ -79,6 +88,12 @@ export default function TodayPage({ onOpenHabits }: TodayPageProps) {
     const timer = window.setTimeout(() => setToast(null), TOAST_MS);
     return () => window.clearTimeout(timer);
   }, [toast]);
+
+  useEffect(() => {
+    if (!backupNotice) return;
+    const timer = window.setTimeout(() => setBackupNotice(''), TOAST_MS + 1000);
+    return () => window.clearTimeout(timer);
+  }, [backupNotice]);
 
   const logFor = (habitId: string, date: ISODate) => logs.find((log) => log.habit_id === habitId && log.log_date === date);
 
@@ -153,6 +168,8 @@ export default function TodayPage({ onOpenHabits }: TodayPageProps) {
   const todaysHabits = habits.filter((habit) => habit.checkin_offset === 0 && isScheduledOn(habit.schedule_days, selectedDate));
   const lastNight = isToday ? habits.filter((habit) => needsLastNightConfirmation(habit, logs, habit.id, today)) : [];
   const { completed, total, percentage: progress } = dailyProgress(habits, logs, selectedDate);
+  const lastBackupAt = backupAt ?? settings?.last_backup_at ?? null;
+  const showBackupReminder = !reminderDismissed && needsBackupReminder(lastBackupAt, habitCount);
 
   if (loading) return <div className="grid min-h-[60vh] place-items-center text-sm text-zinc-500" role="status">{t.today.loading}</div>;
 
@@ -178,6 +195,25 @@ export default function TodayPage({ onOpenHabits }: TodayPageProps) {
       </section>
 
       {error && <p role="alert" className="rounded-xl border border-red-900 bg-red-950/30 p-3 text-sm text-red-300">{error}</p>}
+
+      {showBackupReminder && (
+        <BackupReminderCard
+          variant="today"
+          lastBackupAt={lastBackupAt}
+          onDismiss={() => {
+            dismissBackupReminder();
+            setReminderDismissed(true);
+          }}
+          onExported={(exportedAt, message) => {
+            setBackupAt(exportedAt);
+            setBackupNotice(message);
+          }}
+          onOpenSettings={onOpenSettings}
+        />
+      )}
+      {backupNotice && !showBackupReminder && (
+        <p role="status" className="rounded-xl border border-zinc-800 bg-zinc-900/60 p-3 text-sm text-emerald-300">{backupNotice}</p>
+      )}
 
       {lastNight.length > 0 && <section className="space-y-3" aria-labelledby="last-night-title">
         <div><p className="text-xs font-medium uppercase tracking-widest text-amber-400">{t.today.lastNightTitle}</p><h2 id="last-night-title" className="mt-1 text-sm text-zinc-400">{formatDate(yesterday)}</h2></div>

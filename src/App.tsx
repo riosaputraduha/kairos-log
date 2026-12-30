@@ -30,7 +30,7 @@ export default function App() {
     <div className="min-h-screen bg-zinc-50 text-zinc-950 dark:bg-zinc-950 dark:text-zinc-100">
       <SplashScreen />
       <main className="mx-auto w-full max-w-lg px-4 pb-28 pt-5 sm:px-6">
-        {tab === 'today' && <TodayPage key={revision} onOpenHabits={() => setTab('habits')} />}
+        {tab === 'today' && <TodayPage key={revision} onOpenHabits={() => setTab('habits')} onOpenSettings={() => setTab('settings')} />}
         {tab === 'progress' && <ProgressPage key={revision} />}
         {tab === 'habits' && <HabitsPage key={revision} onChanged={() => setRevision((value) => value + 1)} />}
         {tab === 'settings' && <SettingsPage settings={settings} onChange={setSettings} />}
