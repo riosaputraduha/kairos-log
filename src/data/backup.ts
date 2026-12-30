@@ -8,6 +8,57 @@ import type {
   HabitLog,
 } from '../domain/types';
 
+export const LAST_BACKUP_STORAGE_KEY = 'kairos_last_backup_at';
+const REMINDER_DISMISSED_KEY = 'kairos_backup_reminder_dismissed';
+
+/** Timestamp ISO backup terakhir dari localStorage; null jika belum ada atau storage diblokir. */
+export function readLastBackupAt(): string | null {
+  try {
+    return localStorage.getItem(LAST_BACKUP_STORAGE_KEY) || null;
+  } catch {
+    return null;
+  }
+}
+
+function writeLastBackupAt(iso: string): void {
+  try {
+    localStorage.setItem(LAST_BACKUP_STORAGE_KEY, iso);
+  } catch {
+    /* storage diblokir: status tetap tersimpan di Dexie lewat app_settings */
+  }
+}
+
+/** Penutupan pengingat berlaku sementara per sesi browser. */
+export function isBackupReminderDismissed(): boolean {
+  try {
+    return sessionStorage.getItem(REMINDER_DISMISSED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function dismissBackupReminder(): void {
+  try {
+    sessionStorage.setItem(REMINDER_DISMISSED_KEY, '1');
+  } catch {
+    /* ignore */
+  }
+}
+
+function clearBackupReminderDismissed(): void {
+  try {
+    sessionStorage.removeItem(REMINDER_DISMISSED_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Dicatat setelah export atau import berhasil. */
+function recordBackupCompleted(iso: string): void {
+  writeLastBackupAt(iso);
+  clearBackupReminderDismissed();
+}
+
 export interface KairosBackup {
   schema_version: 1;
   exported_at: string;
@@ -56,6 +107,7 @@ export async function exportAllData(): Promise<{ exportedAt: string; fileName: s
   URL.revokeObjectURL(url);
 
   await db.app_settings.put({ key: 'last_backup_at', value: exportedAt });
+  recordBackupCompleted(exportedAt);
   return { exportedAt, fileName };
 }
 
@@ -81,6 +133,7 @@ export async function importAllData(file: File): Promise<{
     throw new Error('Struktur file backup tidak lengkap.');
   }
 
+  const completedAt = new Date().toISOString();
   await db.transaction(
     'rw',
     [db.categories, db.dreams, db.habits, db.habit_logs, db.daily_reflections, db.app_settings],
@@ -93,8 +146,10 @@ export async function importAllData(file: File): Promise<{
       if (Array.isArray(parsed.app_settings)) {
         await db.app_settings.bulkPut(parsed.app_settings);
       }
+      await db.app_settings.put({ key: 'last_backup_at', value: completedAt });
     },
   );
+  recordBackupCompleted(completedAt);
 
   return {
     habits: parsed.habits!.length,

@@ -1,4 +1,5 @@
 import { getWIBDate, assertValidDate } from '../domain/dateUtils';
+import { sortHabitsByOrder, type HabitOrderChange } from '../domain/habitOrder';
 import { evaluateTarget } from '../domain/stats';
 import type { AppSettings, Category, DailyReflection, Dream, Habit, HabitLog, HabitLogInput, ISODate } from '../domain/types';
 import { KairosDatabase, db } from './db';
@@ -58,8 +59,20 @@ export class DexieHabitRepository implements HabitRepository {
     });
   }
 
-  listHabits(): Promise<Habit[]> {
-    return this.database.habits.orderBy('sort_order').toArray();
+  async listHabits(): Promise<Habit[]> {
+    const habits = await this.database.habits.toArray();
+    return sortHabitsByOrder(habits);
+  }
+
+  async updateHabitOrder(changes: readonly HabitOrderChange[]): Promise<void> {
+    for (const change of changes) {
+      if (!Number.isInteger(change.sort_order) || change.sort_order < 0) throw new Error('Urutan harus bilangan bulat non-negatif');
+    }
+    await this.database.transaction('rw', this.database.habits, async () => {
+      for (const change of changes) {
+        await this.database.habits.update(change.id, { sort_order: change.sort_order });
+      }
+    });
   }
 
   async saveHabit(input: HabitInput, existingId?: string): Promise<Habit> {

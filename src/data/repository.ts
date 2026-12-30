@@ -1,3 +1,4 @@
+import type { HabitOrderChange } from '../domain/habitOrder';
 import type {
   AppSettings, Category, DailyReflection, Dream, Habit, HabitLog, HabitLogInput, ISODate,
 } from '../domain/types';
@@ -15,6 +16,7 @@ export interface HabitRepository {
   deleteDream(id: string): Promise<void>;
   listHabits(): Promise<Habit[]>;
   saveHabit(input: HabitInput, id?: string): Promise<Habit>;
+  updateHabitOrder(changes: readonly HabitOrderChange[]): Promise<void>;
   deleteHabit(id: string): Promise<void>;
   listLogs(habitId?: string, from?: ISODate, to?: ISODate): Promise<HabitLog[]>;
   upsertLog(input: HabitLogInput): Promise<HabitLog>;
