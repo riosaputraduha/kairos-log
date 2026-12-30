@@ -110,6 +110,16 @@ export interface Translations {
     reflectionsEmpty: string;
     moodSummary: string;
     range: string;
+    weeklyTitle: string;
+    weeklyDesc: string;
+    weeklyActiveHistory: string;
+    weeklyConsistency: string;
+    weeklyLongestStreak: string;
+    weeklyMostMissed: string;
+    weeklyTargets: string;
+    noTargets7d: string;
+    mostMissedDetail: string;
+    noMissed: string;
   };
   heatmap: {
     title: string;
@@ -232,6 +242,17 @@ export interface Translations {
     resume: string;
     saveFailed: string;
   };
+  backup: {
+    title: string;
+    never: string;
+    stale: string;
+    hint: string;
+    exportNow: string;
+    openSettings: string;
+    dismiss: string;
+    success: string;
+    failed: string;
+  };
   settings: {
     title: string;
     kicker: string;
@@ -253,6 +274,8 @@ export interface Translations {
     backupDesc: string;
     lastBackup: string;
     noBackup: string;
+    backupToday: string;
+    backupDaysAgo: string;
     processing: string;
     export: string;
     import: string;
@@ -388,6 +411,16 @@ export const translations: Record<Locale, Translations> = {
       reflectionsEmpty: 'Belum ada refleksi tersimpan.',
       moodSummary: ' · Suasana {mood}/5',
       range: 'Rentang heatmap: {start} sampai {end}',
+      weeklyTitle: 'Ringkasan mingguan',
+      weeklyDesc: 'Tiga angka cepat dari riwayat habit aktif.',
+      weeklyActiveHistory: 'dari riwayat habit aktif',
+      weeklyConsistency: 'Konsistensi 7 hari terakhir',
+      weeklyLongestStreak: 'Streak terpanjang',
+      weeklyMostMissed: 'Habit paling sering terlewat',
+      weeklyTargets: '{completed}/{total} target selesai',
+      noTargets7d: 'Belum ada target dalam 7 hari terakhir',
+      mostMissedDetail: '{missed} dari {scheduled} target terlewat · {days} hari',
+      noMissed: 'Tidak ada yang terlewat',
     },
     heatmap: {
       title: '365 hari terakhir',
@@ -512,6 +545,17 @@ export const translations: Record<Locale, Translations> = {
       resume: 'Lanjut',
       saveFailed: 'Gagal menyimpan timer',
     },
+    backup: {
+      title: 'Pengingat backup',
+      never: 'Belum pernah backup data Kairos.',
+      stale: 'Backup terakhir {days} hari lalu.',
+      hint: 'Data hanya tersimpan di perangkat ini. Unduh cadangan JSON agar aman.',
+      exportNow: 'Backup sekarang',
+      openSettings: 'Buka Pengaturan',
+      dismiss: 'Tutup pengingat backup',
+      success: 'Backup berhasil diunduh: {fileName}',
+      failed: 'Gagal mengekspor data.',
+    },
     settings: {
       title: 'Pengaturan',
       kicker: 'Sesuai ritmemu',
@@ -532,8 +576,10 @@ export const translations: Record<Locale, Translations> = {
       backupTitle: 'Data & Backup',
       backupDesc:
         'Data tersimpan lokal di perangkat ini. Gunakan Export/Import JSON untuk cadangan atau memindahkan data.',
-      lastBackup: 'Backup terakhir:',
-      noBackup: 'Belum ada backup',
+      lastBackup: 'Terakhir di-backup:',
+      noBackup: 'Belum pernah',
+      backupToday: 'Hari ini',
+      backupDaysAgo: '{n} hari lalu',
       processing: 'Memproses…',
       export: 'Export JSON',
       import: 'Import JSON',
@@ -667,6 +713,16 @@ export const translations: Record<Locale, Translations> = {
       reflectionsEmpty: 'No saved reflections yet.',
       moodSummary: ' · Mood {mood}/5',
       range: 'Heatmap range: {start} to {end}',
+      weeklyTitle: 'Weekly summary',
+      weeklyDesc: 'Three quick numbers from your active habit history.',
+      weeklyActiveHistory: 'from active habit history',
+      weeklyConsistency: '7-day consistency',
+      weeklyLongestStreak: 'Longest streak',
+      weeklyMostMissed: 'Most missed habit',
+      weeklyTargets: '{completed}/{total} targets done',
+      noTargets7d: 'No targets in the last 7 days',
+      mostMissedDetail: '{missed} of {scheduled} targets missed · {days} days',
+      noMissed: 'Nothing missed',
     },
     heatmap: {
       title: 'Last 365 days',
@@ -791,6 +847,17 @@ export const translations: Record<Locale, Translations> = {
       resume: 'Resume',
       saveFailed: 'Failed to save timer',
     },
+    backup: {
+      title: 'Backup reminder',
+      never: 'You have never backed up your Kairos data.',
+      stale: 'Last backup was {days} days ago.',
+      hint: 'Data lives only on this device. Download a JSON backup to keep it safe.',
+      exportNow: 'Back up now',
+      openSettings: 'Open Settings',
+      dismiss: 'Dismiss backup reminder',
+      success: 'Backup downloaded: {fileName}',
+      failed: 'Failed to export data.',
+    },
     settings: {
       title: 'Settings',
       kicker: 'At your own rhythm',
@@ -812,8 +879,10 @@ export const translations: Record<Locale, Translations> = {
       backupTitle: 'Data & backup',
       backupDesc:
         'Data is stored locally on this device. Use Export/Import JSON to back it up or move it.',
-      lastBackup: 'Last backup:',
-      noBackup: 'No backup yet',
+      lastBackup: 'Last backed up:',
+      noBackup: 'Never',
+      backupToday: 'Today',
+      backupDaysAgo: '{n} days ago',
       processing: 'Processing…',
       export: 'Export JSON',
       import: 'Import JSON',
@@ -948,6 +1017,16 @@ export const translations: Record<Locale, Translations> = {
       reflectionsEmpty: 'Aún no hay reflexiones guardadas.',
       moodSummary: ' · Ánimo {mood}/5',
       range: 'Rango del mapa: de {start} a {end}',
+      weeklyTitle: 'Resumen semanal',
+      weeklyDesc: 'Tres cifras rápidas de tu historial de hábitos activos.',
+      weeklyActiveHistory: 'del historial de hábitos activos',
+      weeklyConsistency: 'Constancia de 7 días',
+      weeklyLongestStreak: 'Racha más larga',
+      weeklyMostMissed: 'Hábito más omitido',
+      weeklyTargets: '{completed}/{total} objetivos cumplidos',
+      noTargets7d: 'Sin objetivos en los últimos 7 días',
+      mostMissedDetail: '{missed} de {scheduled} objetivos omitidos · {days} días',
+      noMissed: 'Nada omitido',
     },
     heatmap: {
       title: 'Últimos 365 días',
@@ -1072,6 +1151,17 @@ export const translations: Record<Locale, Translations> = {
       resume: 'Continuar',
       saveFailed: 'No se pudo guardar el temporizador',
     },
+    backup: {
+      title: 'Recordatorio de respaldo',
+      never: 'Aún no has respaldado tus datos de Kairos.',
+      stale: 'El último respaldo fue hace {days} días.',
+      hint: 'Los datos solo viven en este dispositivo. Descarga un respaldo JSON para mantenerlos seguros.',
+      exportNow: 'Respaldar ahora',
+      openSettings: 'Abrir Ajustes',
+      dismiss: 'Cerrar recordatorio de respaldo',
+      success: 'Respaldo descargado: {fileName}',
+      failed: 'No se pudieron exportar los datos.',
+    },
     settings: {
       title: 'Ajustes',
       kicker: 'A tu propio ritmo',
@@ -1094,7 +1184,9 @@ export const translations: Record<Locale, Translations> = {
       backupDesc:
         'Los datos se guardan localmente en este dispositivo. Usa Exportar/Importar JSON para respaldarlos o moverlos.',
       lastBackup: 'Último respaldo:',
-      noBackup: 'Aún sin respaldo',
+      noBackup: 'Nunca',
+      backupToday: 'Hoy',
+      backupDaysAgo: 'Hace {n} días',
       processing: 'Procesando…',
       export: 'Exportar JSON',
       import: 'Importar JSON',
@@ -1227,6 +1319,16 @@ export const translations: Record<Locale, Translations> = {
       reflectionsEmpty: '还没有保存的反思。',
       moodSummary: ' · 心情 {mood}/5',
       range: '热力图范围：{start} 至 {end}',
+      weeklyTitle: '每周摘要',
+      weeklyDesc: '来自活跃习惯历史的三项速览数据。',
+      weeklyActiveHistory: '来自活跃习惯历史',
+      weeklyConsistency: '近 7 天稳定度',
+      weeklyLongestStreak: '最长连续',
+      weeklyMostMissed: '最常遗漏的习惯',
+      weeklyTargets: '已完成 {completed}/{total} 个目标',
+      noTargets7d: '近 7 天没有目标',
+      mostMissedDetail: '{scheduled} 个目标中遗漏 {missed} 个 · {days} 天',
+      noMissed: '没有遗漏',
     },
     heatmap: {
       title: '最近 365 天',
@@ -1349,6 +1451,17 @@ export const translations: Record<Locale, Translations> = {
       resume: '继续',
       saveFailed: '计时器保存失败',
     },
+    backup: {
+      title: '备份提醒',
+      never: '你还没有备份 Kairos 数据。',
+      stale: '上次备份是在 {days} 天前。',
+      hint: '数据只保存在本设备上。下载 JSON 备份以确保安全。',
+      exportNow: '立即备份',
+      openSettings: '打开设置',
+      dismiss: '关闭备份提醒',
+      success: '备份已下载：{fileName}',
+      failed: '数据导出失败。',
+    },
     settings: {
       title: '设置',
       kicker: '按自己的节奏',
@@ -1369,7 +1482,9 @@ export const translations: Record<Locale, Translations> = {
       backupTitle: '数据与备份',
       backupDesc: '数据保存在本设备本地。使用导出/导入 JSON 进行备份或迁移。',
       lastBackup: '上次备份：',
-      noBackup: '尚无备份',
+      noBackup: '从未备份',
+      backupToday: '今天',
+      backupDaysAgo: '{n} 天前',
       processing: '处理中…',
       export: '导出 JSON',
       import: '导入 JSON',
@@ -1503,6 +1618,16 @@ export const translations: Record<Locale, Translations> = {
       reflectionsEmpty: 'अभी कोई चिंतन सहेजा नहीं गया।',
       moodSummary: ' · मनोदशा {mood}/5',
       range: 'हीटमैप सीमा: {start} से {end} तक',
+      weeklyTitle: 'साप्ताहिक सारांश',
+      weeklyDesc: 'सक्रिय आदत इतिहास से तीन त्वरित आँकड़े।',
+      weeklyActiveHistory: 'सक्रिय आदत इतिहास से',
+      weeklyConsistency: 'पिछले 7 दिनों की निरंतरता',
+      weeklyLongestStreak: 'सबसे लंबी स्ट्रीक',
+      weeklyMostMissed: 'सबसे अधिक छूटी आदत',
+      weeklyTargets: '{total} में से {completed} लक्ष्य पूरे',
+      noTargets7d: 'पिछले 7 दिनों में कोई लक्ष्य नहीं',
+      mostMissedDetail: '{scheduled} में से {missed} लक्ष्य छूटे · {days} दिन',
+      noMissed: 'कुछ नहीं छूटा',
     },
     heatmap: {
       title: 'पिछले 365 दिन',
@@ -1626,6 +1751,17 @@ export const translations: Record<Locale, Translations> = {
       resume: 'जारी रखें',
       saveFailed: 'टाइमर सहेजा नहीं जा सका',
     },
+    backup: {
+      title: 'बैकअप अनुस्मारक',
+      never: 'आपने कभी Kairos डेटा का बैकअप नहीं लिया।',
+      stale: 'पिछला बैकअप {days} दिन पहले था।',
+      hint: 'डेटा केवल इस डिवाइस पर रहता है। सुरक्षा के लिए JSON बैकअप डाउनलोड करें।',
+      exportNow: 'अभी बैकअप लें',
+      openSettings: 'सेटिंग्स खोलें',
+      dismiss: 'बैकअप अनुस्मारक बंद करें',
+      success: 'बैकअप डाउनलोड हुआ: {fileName}',
+      failed: 'डेटा निर्यात नहीं हो सका।',
+    },
     settings: {
       title: 'सेटिंग्स',
       kicker: 'अपनी लय में',
@@ -1647,7 +1783,9 @@ export const translations: Record<Locale, Translations> = {
       backupDesc:
         'डेटा इस डिवाइस पर स्थानीय रूप से रहता है। बैकअप या स्थानांतरण के लिए JSON निर्यात/आयात करें।',
       lastBackup: 'पिछला बैकअप:',
-      noBackup: 'अभी कोई बैकअप नहीं',
+      noBackup: 'कभी नहीं',
+      backupToday: 'आज',
+      backupDaysAgo: '{n} दिन पहले',
       processing: 'प्रक्रिया जारी…',
       export: 'JSON निर्यात करें',
       import: 'JSON आयात करें',
