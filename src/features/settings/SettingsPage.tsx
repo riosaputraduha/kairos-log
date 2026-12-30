@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { Bug, Check, Code, DatabaseBackup, ExternalLink, Globe, Info, Moon, Save, Sun } from 'lucide-react';
-import { exportAllData, importAllData } from '../../data/backup';
+import BackupReminderCard from '../../components/BackupReminderCard';
+import {
+  dismissBackupReminder,
+  exportAllData,
+  importAllData,
+  isBackupReminderDismissed,
+  readLastBackupAt,
+} from '../../data/backup';
 import { DEFAULT_SETTINGS, habitRepository } from '../../data/dexieRepository';
+import { getBackupRecency, needsBackupReminder } from '../../domain/backupStatus';
 import type { AppSettings } from '../../domain/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { fill } from '../../i18n/translations';
@@ -31,12 +39,29 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
   const [message, setMessage] = useState('');
   const [backupBusy, setBackupBusy] = useState(false);
   const [backupMessage, setBackupMessage] = useState('');
+  const [habitCount, setHabitCount] = useState(0);
+  const [reminderDismissed, setReminderDismissed] = useState(isBackupReminderDismissed);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setMotto(settings.daily_motto);
     setGraceDays(settings.grace_days_per_week);
   }, [settings]);
+
+  useEffect(() => {
+    let active = true;
+    void habitRepository
+      .listHabits()
+      .then((habits) => {
+        if (active) setHabitCount(habits.length);
+      })
+      .catch(() => {
+        /* pengingat tetap tampil untuk status belum pernah backup */
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function save(input: Partial<AppSettings>) {
     setSaving(true);
@@ -82,6 +107,20 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
       setBackupBusy(false);
     }
   }
+
+  const lastBackupAt = readLastBackupAt() ?? settings.last_backup_at;
+  const recency = getBackupRecency(lastBackupAt);
+  const recencyLabel =
+    recency.kind === 'never'
+      ? t.settings.noBackup
+      : recency.kind === 'today'
+        ? t.settings.backupToday
+        : fill(t.settings.backupDaysAgo, { n: recency.days });
+  const lastBackupDetail =
+    lastBackupAt && recency.kind !== 'never'
+      ? new Intl.DateTimeFormat(intlLocale, { dateStyle: 'long', timeStyle: 'short' }).format(new Date(lastBackupAt))
+      : null;
+  const showReminder = !reminderDismissed && needsBackupReminder(lastBackupAt, habitCount);
 
   return (
     <div className="space-y-7">
@@ -197,14 +236,22 @@ export default function SettingsPage({ settings, onChange }: SettingsPageProps) 
         <p className="mt-2 text-sm leading-relaxed text-zinc-500">{t.settings.backupDesc}</p>
 
         <p className="mt-3 text-sm text-zinc-400">
-          {t.settings.lastBackup}{' '}
-          {settings.last_backup_at
-            ? new Intl.DateTimeFormat(intlLocale, {
-                dateStyle: 'long',
-                timeStyle: 'short',
-              }).format(new Date(settings.last_backup_at))
-            : t.settings.noBackup}
+          {t.settings.lastBackup} <span className="font-medium text-white">{recencyLabel}</span>
         </p>
+        {lastBackupDetail && <p className="mt-0.5 text-xs text-zinc-500">{lastBackupDetail}</p>}
+
+        {showReminder && (
+          <div className="mt-3">
+            <BackupReminderCard
+              variant="settings"
+              lastBackupAt={lastBackupAt}
+              onDismiss={() => {
+                dismissBackupReminder();
+                setReminderDismissed(true);
+              }}
+            />
+          </div>
+        )}
 
         <input
           ref={fileInputRef}
