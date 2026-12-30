@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Award, BookOpenText, Flame, History, TrendingUp } from 'lucide-react';
+import { Award, BookOpenText, CalendarRange, CircleSlash, Flame, History, TrendingUp } from 'lucide-react';
 import { habitRepository } from '../../data/dexieRepository';
 import { addDays, getWIBDate } from '../../domain/dateUtils';
+import { calculateWeeklySummary } from '../../domain/weeklyStats';
 import type { Category, DailyReflection, Habit, HabitLog } from '../../domain/types';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { formatISODate } from '../../i18n/format';
@@ -51,6 +52,7 @@ export default function ProgressPage() {
 
   const selectedHabits = filterHabits(habits, filter);
   const stats = summarizeHabits(selectedHabits, logs, graceDays, today);
+  const weekly = calculateWeeklySummary(selectedHabits, logs, graceDays, today);
   const heatmap = buildHeatmap(selectedHabits, logs, today);
   const notes = logs.filter((log) => log.note?.trim() && selectedHabits.some((habit) => habit.id === log.habit_id)).sort((a, b) => b.completed_at.localeCompare(a.completed_at)).slice(0, 50);
   const writtenReflections = reflections.filter((reflection) => reflection.gratitude || reflection.spiritual_note || reflection.tomorrow_focus || reflection.mood);
@@ -69,6 +71,45 @@ export default function ProgressPage() {
         <Metric icon={<Award size={18} />} label={t.progress.consistency30} value={`${stats.consistency}%`} />
       </div>
       {filter.kind === 'all' && <p className="-mt-4 text-xs leading-relaxed text-zinc-500">{t.progress.combinedNote}</p>}
+
+      <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4" aria-labelledby="weekly-title">
+        <h2 id="weekly-title" className="font-semibold text-white">{t.progress.weeklyTitle}</h2>
+        <p className="mt-1 text-sm text-zinc-500">{t.progress.weeklyDesc}</p>
+        <dl className="mt-4 grid grid-cols-2 gap-2">
+          <WeeklyMetric
+            icon={<CalendarRange size={15} />}
+            label={t.progress.weeklyConsistency}
+            value={weekly.consistency.total === 0 ? '—' : `${weekly.consistency.percentage}%`}
+            detail={
+              weekly.consistency.total === 0
+                ? t.progress.noTargets7d
+                : fill(t.progress.weeklyTargets, { completed: weekly.consistency.completed, total: weekly.consistency.total })
+            }
+          />
+          <WeeklyMetric
+            icon={<Flame size={15} />}
+            label={t.progress.weeklyLongestStreak}
+            value={fill(t.common.days, { n: weekly.longestStreak })}
+            detail={t.progress.weeklyActiveHistory}
+          />
+          <WeeklyMetric
+            className="col-span-2"
+            tone="amber"
+            icon={<CircleSlash size={15} />}
+            label={t.progress.weeklyMostMissed}
+            value={weekly.mostMissed ? weekly.mostMissed.title : '—'}
+            detail={
+              weekly.mostMissed
+                ? fill(t.progress.mostMissedDetail, {
+                    missed: weekly.mostMissed.missedCount,
+                    scheduled: weekly.mostMissed.scheduledCount,
+                    days: weekly.mostMissed.windowDays,
+                  })
+                : t.progress.noMissed
+            }
+          />
+        </dl>
+      </section>
 
       <ContributionHeatmap days={heatmap} />
 
@@ -93,4 +134,19 @@ export default function ProgressPage() {
 
 function Metric({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-3"><span className="text-emerald-400">{icon}</span><p className="mt-3 text-xl font-semibold text-white">{value}</p><p className="mt-1 text-xs leading-snug text-zinc-500">{label}</p></div>;
+}
+
+function WeeklyMetric({ icon, label, value, detail, tone = 'emerald', className = '' }: { icon: React.ReactNode; label: string; value: string; detail: string; tone?: 'emerald' | 'amber'; className?: string }) {
+  return (
+    <div className={`rounded-xl border border-zinc-800 bg-zinc-950/40 p-3 ${className}`}>
+      <dt className="flex items-start gap-1.5 text-xs leading-snug text-zinc-500">
+        <span aria-hidden="true" className={`mt-px shrink-0 ${tone === 'amber' ? 'text-amber-100' : 'text-emerald-400'}`}>{icon}</span>
+        {label}
+      </dt>
+      <dd className="mt-2">
+        <p className="break-words text-xl font-semibold leading-snug tracking-tight text-white tabular-nums">{value}</p>
+        <p className="mt-1 text-xs leading-snug text-zinc-500">{detail}</p>
+      </dd>
+    </div>
+  );
 }
