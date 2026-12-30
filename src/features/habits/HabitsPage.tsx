@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Archive, ArrowDown, ArrowUp, ChevronDown, FolderPlus, Pencil, Plus, Target, Trash2, X } from 'lucide-react';
 import StarterPackList from './StarterPackList';
 import { habitRepository } from '../../data/dexieRepository';
+import { nextHabitSortOrder, planHabitMove, sortHabitsByOrder } from '../../domain/habitOrder';
 import type { Category, Dream, Habit } from '../../domain/types';
 import type { CategoryInput, DreamInput, HabitInput } from '../../data/repository';
 import { useLanguage } from '../../i18n/LanguageContext';
@@ -94,7 +95,7 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
     if (kind === 'habit') setDraft(item && 'target_value' in item ? { ...item, dream_id: item.dream_id ?? '', scheduled_time: item.scheduled_time ?? '', target_max: item.target_max ?? '', tiny_version: item.tiny_version ?? '', external_url: item.external_url ?? '', unit: item.unit ?? '' } : {
       category_id: currentCategories[0]?.id ?? '', dream_id: '', title: '', tiny_version: '', type: 'boolean', target_value: 1,
       target_max: '', unit: '', scheduled_time: '', time_rule: 'none', checkin_offset: 0,
-      schedule_days: [1, 2, 3, 4, 5, 6, 7], external_url: '', is_archived: false, sort_order: habits.length,
+      schedule_days: [1, 2, 3, 4, 5, 6, 7], external_url: '', is_archived: false, sort_order: nextHabitSortOrder(habits),
     });
   }
 
@@ -118,15 +119,12 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
   }
 
   async function move(habit: Habit, direction: -1 | 1) {
-    const sameCategory = habits.filter((item) => item.category_id === habit.category_id && item.is_archived === habit.is_archived);
-    const index = sameCategory.findIndex((item) => item.id === habit.id);
-    const other = sameCategory[index + direction];
-    if (!other) return;
+    const changes = planHabitMove(habits, habit.id, direction);
+    if (!changes) return;
     setSaving(true);
     setError('');
     try {
-      await habitRepository.saveHabit({ ...habit, sort_order: other.sort_order }, habit.id);
-      await habitRepository.saveHabit({ ...other, sort_order: habit.sort_order }, other.id);
+      await habitRepository.updateHabitOrder(changes);
       await load();
       onChanged();
     } catch (reason) { setError(reason instanceof Error ? reason.message : t.habits.reorderFailed); }
@@ -194,6 +192,8 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
 
   if (loading) return <p role="status" className="grid min-h-[60vh] place-items-center text-sm text-zinc-500">{t.habits.loading}</p>;
 
+  const orderedHabits = sortHabitsByOrder(habits);
+
   const dialogTitle = form
     ? form.item
       ? form.kind === 'habit' ? t.habits.editHabit : form.kind === 'dream' ? t.habits.editDream : t.habits.editCategory
@@ -221,9 +221,10 @@ export default function HabitsPage({ onChanged }: HabitsPageProps) {
 
       <section aria-labelledby="habits-title" className="space-y-3">
         <div className="flex items-center justify-between"><h2 id="habits-title" className="text-lg font-semibold text-white">{t.habits.habitsTitle}</h2><button type="button" disabled={categories.length === 0} onClick={() => open('habit')} className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-sm font-semibold text-zinc-950 disabled:opacity-40"><Plus size={16} /> {t.common.add}</button></div>
-        {habits.length === 0 ? <Empty text={t.habits.habitsEmpty} /> : habits.map((habit) => {
-          const index = habits.filter((item) => item.category_id === habit.category_id && item.is_archived === habit.is_archived).findIndex((item) => item.id === habit.id);
-          const groupSize = habits.filter((item) => item.category_id === habit.category_id && item.is_archived === habit.is_archived).length;
+        {orderedHabits.length === 0 ? <Empty text={t.habits.habitsEmpty} /> : orderedHabits.map((habit) => {
+          const group = orderedHabits.filter((item) => item.category_id === habit.category_id && item.is_archived === habit.is_archived);
+          const index = group.findIndex((item) => item.id === habit.id);
+          const groupSize = group.length;
           return <article key={habit.id} className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
             <div className="flex items-start justify-between gap-3"><div className="min-w-0"><h3 className="font-medium text-white">{habit.title}</h3><p className="mt-1 text-xs text-zinc-500">{categories.find((category) => category.id === habit.category_id)?.name ?? t.habits.categoryMissing} · {habit.type} · {habit.target_value}{habit.target_max ? `–${habit.target_max}` : ''} {habit.unit ?? ''}</p></div><div className="flex shrink-0 gap-1"><IconButton label={t.habits.moveUp} disabled={saving || index <= 0} onClick={() => void move(habit, -1)}><ArrowUp size={16} /></IconButton><IconButton label={t.habits.moveDown} disabled={saving || index === groupSize - 1} onClick={() => void move(habit, 1)}><ArrowDown size={16} /></IconButton><IconButton label={t.habits.editHabit} onClick={() => open('habit', habit)}><Pencil size={16} /></IconButton><IconButton label={habit.is_archived ? t.habits.activateHabit : t.habits.archiveHabit} onClick={() => void toggleArchive(habit)}><Archive size={16} /></IconButton><IconButton label={t.habits.deleteHabit} onClick={() => void remove('habit', habit.id, fill(t.habits.deleteHabitConfirm, { title: habit.title }))}><Trash2 size={16} /></IconButton></div></div>
             <p className="mt-2 text-sm text-zinc-500">{habit.is_archived ? t.habits.archived : fill(t.habits.activeDays, { days: habit.schedule_days.map((day) => days[day - 1]).join(', ') })}</p>
